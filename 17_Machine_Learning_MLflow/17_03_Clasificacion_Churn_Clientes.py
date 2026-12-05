@@ -15,6 +15,8 @@
 # MAGIC
 # MAGIC ## 🎯 Objetivos de aprendizaje
 # MAGIC
+# MAGIC Al finalizar este notebook serás capaz de:
+# MAGIC
 # MAGIC ✅ **Entender** el problema de clasificación binaria  
 # MAGIC ✅ **Preparar** datos sintéticos de churn  
 # MAGIC ✅ **Entrenar** LogisticRegression, DecisionTree, RandomForest  
@@ -26,19 +28,64 @@
 # MAGIC
 # MAGIC ## 📋 Pre-requisitos
 # MAGIC
-# MAGIC * ✅ Notebook 17_02 completado (Regresión)
-# MAGIC * ✅ Conceptos básicos de MLflow
+# MAGIC * ✅ Notebook 17_02 completado (Regresión)  
+# MAGIC * ✅ Conceptos básicos de MLflow  
+# MAGIC * ⚠️ **Opcional:** Conocer pruebas diagnósticas de estadística (se explica el paralelo)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 📚 Contenido
+# MAGIC ## 🎯 ¿Por qué este notebook?
 # MAGIC
-# MAGIC 1. **Clasificación binaria** - Concepto de churn
-# MAGIC 2. **Preparación de datos** - Features, target binario
-# MAGIC 3. **Logistic Regression** - Línea base
-# MAGIC 4. **Decision Tree y Random Forest** - Modelos más complejos
-# MAGIC 5. **Evaluación** - Precision, Recall, F1, ROC-AUC
+# MAGIC **El desafío del falso negativo:**
+# MAGIC - Un cliente que se va sin aviso es churn no detectado
+# MAGIC - Precision y Recall equilibran el costo de cada tipo de error
+# MAGIC - ROC-AUC resume el tradeoff completo en un solo número
+# MAGIC
+# MAGIC **Con este notebook:**
+# MAGIC - Preparas un target binario de churn
+# MAGIC - Entrenas LogisticRegression, DecisionTree y RandomForest
+# MAGIC - Interpretas la matriz de confusión y sus errores
+# MAGIC - Eliges la métrica según el costo del error de negocio
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## ⚠️ Regla de Oro
+# MAGIC
+# MAGIC > **"Accuracy miente en datos desbalanceados"**
+# MAGIC > 
+# MAGIC > Al evaluar clasificación:
+# MAGIC > * Un dataset 95/5 con "todos se quedan" acierta 95%
+# MAGIC > * Precision: de los señalados, cuántos eran reales
+# MAGIC > * Recall: de los que se van, cuántos detectaste
+# MAGIC >
+# MAGIC > Elige la métrica que refleje el costo del error de negocio.
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## 📖 Contenido del notebook
+# MAGIC
+# MAGIC 1. **Clasificación binaria** - Concepto de churn  
+# MAGIC 2. **Preparación de datos** - Features, target binario  
+# MAGIC 3. **Logistic Regression** - Línea base  
+# MAGIC 4. **Decision Tree y Random Forest** - Modelos más complejos  
+# MAGIC 5. **Evaluación** - Precision, Recall, F1, ROC-AUC  
 # MAGIC 6. **Matriz de confusión** - Interpretación de errores
+
+# COMMAND ----------
+
+# DBTITLE 1,💾 Datos del Proyecto
+# MAGIC %md
+# MAGIC ## 💾 Los datos del proyecto: simulando churn de clientes
+# MAGIC
+# MAGIC Para clasificación necesitamos un **target binario**, y las ventas mensuales no lo tienen. Esta celda **genera un dataset sintético de churn** inspirado en los patrones de clientes de Los Andes Market.
+# MAGIC
+# MAGIC ### 🔑 Qué hace la siguiente celda
+# MAGIC
+# MAGIC 1. Genera 1,000 clientes sintéticos con features realistas: antigüedad, frecuencia de compra, ticket promedio, reclamos, días sin compra y satisfacción
+# MAGIC 2. Construye el target `churn` (1 = abandonó) combinando patrones: >45 días sin compra, satisfacción ≤ 2 o más de 3 reclamos mensuales
+# MAGIC 3. Inyecta un 10% de **ruido** para que el problema no sea trivialmente perfecto (como la vida real)
+# MAGIC
+# MAGIC > 💡 Sin ruido, cualquier modelo acertaría al 100% y las métricas no enseñarían nada. El ruido es lo que hace que Precision y Recall importen.
 
 # COMMAND ----------
 

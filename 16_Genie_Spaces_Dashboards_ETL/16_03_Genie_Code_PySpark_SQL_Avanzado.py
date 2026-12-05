@@ -15,6 +15,8 @@
 # MAGIC
 # MAGIC ## 🎯 Objetivos de aprendizaje
 # MAGIC
+# MAGIC Al finalizar este notebook serás capaz de:
+# MAGIC
 # MAGIC ✅ **Generar** código PySpark complejo con Genie Code  
 # MAGIC ✅ **Migrar** código Pandas a PySpark con IA  
 # MAGIC ✅ **Optimizar** consultas SQL con asistencia  
@@ -25,17 +27,64 @@
 # MAGIC ---
 # MAGIC
 # MAGIC ## 📋 Pre-requisitos
-# MAGIC * ✅ Módulos 12-15 completados (PySpark, SQL, Delta Lake)
-# MAGIC * ✅ Notebook 02_01 (Genie Code básico)
+# MAGIC
+# MAGIC * ✅ Módulos 12-15 completados (PySpark, SQL, Delta Lake)  
+# MAGIC * ✅ Notebook 02_01 (Genie Code básico)  
+# MAGIC * ⚠️ **Opcional:** Experiencia con otros asistentes de código (se comparan)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 📚 Contenido
-# MAGIC 1. **Genie Code avanzado** - Más allá de lo básico
-# MAGIC 2. **Migración Pandas → PySpark** - Traducción automática
-# MAGIC 3. **SQL optimizado con Genie** - Consultas complejas
-# MAGIC 4. **Patrones ETL** - Pipelines con IA
+# MAGIC ## 🎯 ¿Por qué este notebook?
+# MAGIC
+# MAGIC **El desafío del código asistido:**
+# MAGIC - Migrar Pandas a PySpark a mano es lento y propenso a errores
+# MAGIC - Genie Code genera, ejecuta y corrige el pipeline completo
+# MAGIC - La IA propone; el humano valida y decide
+# MAGIC
+# MAGIC **Con este notebook:**
+# MAGIC - Generas código PySpark complejo con asistencia
+# MAGIC - Migras código Pandas a PySpark automáticamente
+# MAGIC - Optimizas consultas SQL con ayuda de Genie
+# MAGIC - Validas el código generado antes de producción
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## ⚠️ Regla de Oro
+# MAGIC
+# MAGIC > **"La IA genera, tú validas: nada a producción sin revisión"**
+# MAGIC > 
+# MAGIC > Al trabajar con Genie Code:
+# MAGIC > * Pide el plan antes del código completo
+# MAGIC > * Ejecuta celda por celda y revisa los resultados
+# MAGIC > * Verifica siempre el esquema y los conteos
+# MAGIC >
+# MAGIC > El código generado es un borrador con superpoderes.
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## 📖 Contenido del notebook
+# MAGIC
+# MAGIC 1. **Genie Code avanzado** - Más allá de lo básico  
+# MAGIC 2. **Migración Pandas → PySpark** - Traducción automática  
+# MAGIC 3. **SQL optimizado con Genie** - Consultas complejas  
+# MAGIC 4. **Patrones ETL** - Pipelines con IA  
 # MAGIC 5. **Validación** - Revisar código generado
+
+# COMMAND ----------
+
+# DBTITLE 1,💾 Datos del Proyecto
+# MAGIC %md
+# MAGIC ## 💾 Los datos del proyecto: el contexto que Genie necesita
+# MAGIC
+# MAGIC Cargamos el **dataset oficial de Los Andes Market** y dejamos preparados los **prompts de ejemplo** que usaremos con Genie Code para generar pipelines.
+# MAGIC
+# MAGIC ### 🔑 Qué hace la siguiente celda
+# MAGIC
+# MAGIC 1. Carga `ventas_mensuales_mendoza_h3` con `spark.table(...)`
+# MAGIC 2. Imprime los registros y define `USAR_DATOS_REALES` con fallback
+# MAGIC 3. Lista 3 prompts avanzados listos para usar: migración Pandas → PySpark, SQL optimizado con window functions y pipeline ETL completo
+# MAGIC
+# MAGIC > 💡 Genie Code rinde mejor con contexto: tabla exacta, columnas y objetivo claro. Estos prompts son plantillas reales que puedes copiar tal cual al asistente.
 
 # COMMAND ----------
 

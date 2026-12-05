@@ -15,6 +15,8 @@
 # MAGIC
 # MAGIC ## 🎯 Objetivos de aprendizaje
 # MAGIC
+# MAGIC Al finalizar este notebook serás capaz de:
+# MAGIC
 # MAGIC ✅ **Agrupar** datos con GROUP BY  
 # MAGIC ✅ **Filtrar** grupos con HAVING  
 # MAGIC ✅ **Crear** lógica condicional con CASE WHEN  
@@ -26,19 +28,64 @@
 # MAGIC
 # MAGIC ## 📋 Pre-requisitos
 # MAGIC
-# MAGIC * ✅ Notebook 14_01 completado (SELECT, WHERE, ORDER BY)
-# MAGIC * ✅ Conocimiento de funciones agregadas básicas
+# MAGIC * ✅ Notebook 14_01 completado (SELECT, WHERE, ORDER BY)  
+# MAGIC * ✅ Conocimiento de funciones agregadas básicas  
+# MAGIC * ⚠️ **Opcional:** Conocer GROUP BY de otros motores SQL (se hace el paralelo)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 📚 Contenido
+# MAGIC ## 🎯 ¿Por qué este notebook?
 # MAGIC
-# MAGIC 1. **GROUP BY** - Agrupación de filas
-# MAGIC 2. **HAVING** - Filtrado de grupos
-# MAGIC 3. **CASE WHEN** - Lógica condicional
-# MAGIC 4. **Múltiples agregaciones** - SUM, COUNT, AVG juntas
-# MAGIC 5. **YEAR/MONTH/DATE_TRUNC** - Agrupación temporal
+# MAGIC **El desafío del resumen:**
+# MAGIC - Millones de filas no responden nada por sí solas
+# MAGIC - GROUP BY resume por categoría en una sola línea
+# MAGIC - CASE WHEN clasifica sin crear columnas auxiliares
+# MAGIC
+# MAGIC **Con este notebook:**
+# MAGIC - Agrupas con GROUP BY y filtras grupos con HAVING
+# MAGIC - Clasificas con lógica condicional CASE WHEN
+# MAGIC - Agregas por tiempo con YEAR, MONTH y DATE_TRUNC
+# MAGIC - Construyes un dashboard de KPIs por sucursal en SQL
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## ⚠️ Regla de Oro
+# MAGIC
+# MAGIC > **"WHERE filtra filas; HAVING filtra grupos"**
+# MAGIC > 
+# MAGIC > Al agregar datos:
+# MAGIC > * Aplica WHERE antes de agregar y HAVING después
+# MAGIC > * CASE WHEN crea la dimensión que falta
+# MAGIC > * YEAR/MONTH/DATE_TRUNC agrupan por tiempo
+# MAGIC >
+# MAGIC > Un WHERE sobre el agregado es el error clásico del principiante.
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## 📖 Contenido del notebook
+# MAGIC
+# MAGIC 1. **GROUP BY** - Agrupación de filas  
+# MAGIC 2. **HAVING** - Filtrado de grupos  
+# MAGIC 3. **CASE WHEN** - Lógica condicional  
+# MAGIC 4. **Múltiples agregaciones** - SUM, COUNT, AVG juntas  
+# MAGIC 5. **YEAR/MONTH/DATE_TRUNC** - Agrupación temporal  
 # MAGIC 6. **Caso integrador** - Dashboard de KPIs por sucursal
+
+# COMMAND ----------
+
+# DBTITLE 1,💾 Datos del Proyecto
+# MAGIC %md
+# MAGIC ## 💾 Los datos del proyecto: verificación para agregaciones
+# MAGIC
+# MAGIC Antes de agrupar, verificamos con SQL que el **dataset oficial de Los Andes Market** está accesible y que sus fechas permiten agrupar por tiempo.
+# MAGIC
+# MAGIC ### 🔑 Qué hace la siguiente celda
+# MAGIC
+# MAGIC 1. Se posiciona en el contexto con `USE CATALOG` / `USE SCHEMA`
+# MAGIC 2. Previsualiza los 10 registros más recientes con `ORDER BY fecha DESC`
+# MAGIC 3. Agrega columnas temporales `YEAR(fecha)` y `MONTH(fecha)` — las mismas funciones que usaremos en el `GROUP BY` del notebook
+# MAGIC
+# MAGIC > 💡 Esta vista previa confirma que cada fila es un mes de ventas por sucursal: la granularidad exacta sobre la que construiremos KPIs con `GROUP BY`, `HAVING` y `CASE WHEN`.
 
 # COMMAND ----------
 

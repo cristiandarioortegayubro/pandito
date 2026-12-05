@@ -15,6 +15,8 @@
 # MAGIC
 # MAGIC ## 🎯 Objetivos de aprendizaje
 # MAGIC
+# MAGIC Al finalizar este notebook serás capaz de:
+# MAGIC
 # MAGIC ✅ **Crear** vistas SQL (CREATE VIEW)  
 # MAGIC ✅ **Entender** la arquitectura de Unity Catalog  
 # MAGIC ✅ **Navegar** catálogos, schemas y tablas  
@@ -26,19 +28,65 @@
 # MAGIC
 # MAGIC ## 📋 Pre-requisitos
 # MAGIC
-# MAGIC * ✅ Notebooks 14_01 al 14_03 completados
-# MAGIC * ✅ Conocimiento de JOINs y CTEs
+# MAGIC * ✅ Notebooks 14_01 al 14_03 completados  
+# MAGIC * ✅ Conocimiento de JOINs y CTEs  
+# MAGIC * ⚠️ **Opcional:** Conocer permisos de bases de datos (se explica GRANT/REVOKE)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 📚 Contenido
+# MAGIC ## 🎯 ¿Por qué este notebook?
 # MAGIC
-# MAGIC 1. **CREATE VIEW** - Vistas para reutilizar consultas
-# MAGIC 2. **Unity Catalog** - Arquitectura de gobernanza
-# MAGIC 3. **Catálogos y Schemas** - Organización de datos
-# MAGIC 4. **CREATE TABLE AS SELECT** - Crear tablas desde consultas
-# MAGIC 5. **GRANT/REVOKE** - Permisos y seguridad
+# MAGIC **El desafío de la gobernanza:**
+# MAGIC - Los análisis crecen y otros equipos quieren acceder
+# MAGIC - Las vistas reutilizan SQL sin duplicar tablas
+# MAGIC - Unity Catalog organiza todo: catálogo → schema → tabla
+# MAGIC - GRANT/REVOKE controla quién ve qué
+# MAGIC
+# MAGIC **Con este notebook:**
+# MAGIC - Creas vistas reutilizables con CREATE VIEW
+# MAGIC - Navegas catálogos, schemas y tablas
+# MAGIC - Materializas consultas con CTAS
+# MAGIC - Configuras permisos con GRANT y REVOKE
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## ⚠️ Regla de Oro
+# MAGIC
+# MAGIC > **"Vista para reutilizar, CTAS para materializar, GRANT para compartir"**
+# MAGIC > 
+# MAGIC > Al gobernar datos:
+# MAGIC > * CREATE VIEW guarda la lógica, no los datos
+# MAGIC > * CTAS materializa el resultado como tabla física
+# MAGIC > * Sin USE SCHEMA, el SELECT falla aunque la tabla esté permitida
+# MAGIC >
+# MAGIC > La gobernanza no es burocracia: es quién ve qué, por escrito.
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## 📖 Contenido del notebook
+# MAGIC
+# MAGIC 1. **CREATE VIEW** - Vistas para reutilizar consultas  
+# MAGIC 2. **Unity Catalog** - Arquitectura de gobernanza  
+# MAGIC 3. **Catálogos y Schemas** - Organización de datos  
+# MAGIC 4. **CREATE TABLE AS SELECT** - Crear tablas desde consultas  
+# MAGIC 5. **GRANT/REVOKE** - Permisos y seguridad  
 # MAGIC 6. **Caso integrador** - Data layer empresarial
+
+# COMMAND ----------
+
+# DBTITLE 1,💾 Datos del Proyecto
+# MAGIC %md
+# MAGIC ## 💾 Los datos del proyecto: explorando la jerarquía de Unity Catalog
+# MAGIC
+# MAGIC Antes de crear vistas y permisos, recorremos con SQL la estructura de gobernanza donde vive el dataset del proyecto.
+# MAGIC
+# MAGIC ### 🔑 Qué hace la siguiente celda
+# MAGIC
+# MAGIC 1. Consulta el catálogo activo con `current_catalog()` y lista todos con `SHOW CATALOGS`
+# MAGIC 2. Recorre la jerarquía con `SHOW SCHEMAS IN pandito_ds` y `SHOW TABLES IN pandito_ds.default`
+# MAGIC 3. Describe la estructura de la tabla principal con `DESCRIBE TABLE`
+# MAGIC
+# MAGIC > 💡 Catalogo → schema → tabla: esta jerarquía es exactamente la que gobernaremos con `CREATE VIEW`, CTAS y `GRANT/REVOKE` a lo largo del notebook.
 
 # COMMAND ----------
 
@@ -346,122 +394,43 @@
 
 # DBTITLE 1,🎓 Conclusiones
 # MAGIC %md
-# MAGIC ## 🎓 Conclusiones del Notebook 14_04
+# MAGIC ## 🎓 Conclusiones
 # MAGIC
 # MAGIC ### ✅ Lo que aprendiste
 # MAGIC
-# MAGIC 1. **CREATE VIEW — vistas SQL:**
-# MAGIC    ```sql
-# MAGIC    CREATE OR REPLACE VIEW pandito_ds.default.vw_ventas_anuales AS
-# MAGIC    SELECT sucursal_id, YEAR(fecha) AS anio, SUM(ventas) AS total
-# MAGIC    FROM pandito_ds.default.ventas_mensuales_mendoza_h3
-# MAGIC    GROUP BY sucursal_id, YEAR(fecha);
-# MAGIC    
-# MAGIC    -- Usar como tabla virtual
-# MAGIC    SELECT * FROM pandito_ds.default.vw_ventas_anuales;
-# MAGIC    ```
-# MAGIC
-# MAGIC 2. **Unity Catalog — arquitectura de gobernanza:**
-# MAGIC    ```sql
-# MAGIC    -- Jerarquía: Metastore → Catálogo → Schema → Tabla
-# MAGIC    SHOW CATALOGS;                    -- Listar catálogos
-# MAGIC    SHOW SCHEMAS IN pandito_ds;      -- Listar schemas
-# MAGIC    SHOW TABLES IN pandito_ds.default; -- Listar tablas
-# MAGIC    DESCRIBE TABLE pandito_ds.default.ventas_mensuales_mendoza_h3;
-# MAGIC    ```
-# MAGIC
-# MAGIC 3. **CREATE TABLE AS SELECT (CTAS):**
-# MAGIC    ```sql
-# MAGIC    -- Crear tabla física desde consulta
-# MAGIC    CREATE TABLE IF NOT EXISTS pandito_ds.default.resumen_sucursales
-# MAGIC    AS SELECT sucursal_id, AVG(ventas) AS promedio, MAX(ventas) AS maximo
-# MAGIC    FROM pandito_ds.default.ventas_mensuales_mendoza_h3
-# MAGIC    GROUP BY sucursal_id;
-# MAGIC    ```
-# MAGIC
-# MAGIC 4. **GRANT y REVOKE — permisos:**
-# MAGIC    ```sql
-# MAGIC    -- Otorgar lectura
-# MAGIC    GRANT SELECT ON TABLE pandito_ds.default.ventas_mensuales_mendoza_h3
-# MAGIC      TO `user@email.com`;
-# MAGIC    
-# MAGIC    -- Otorgar acceso al schema
-# MAGIC    GRANT USE SCHEMA ON SCHEMA pandito_ds.default TO `user@email.com`;
-# MAGIC    GRANT SELECT ON ALL TABLES IN SCHEMA pandito_ds.default TO `user@email.com`;
-# MAGIC    
-# MAGIC    -- Revocar
-# MAGIC    REVOKE SELECT ON TABLE pandito_ds.default.ventas_mensuales_mendoza_h3
-# MAGIC      FROM `user@email.com`;
-# MAGIC    ```
-# MAGIC
-# MAGIC 5. **Caso integrador — data layer empresarial:**
-# MAGIC    - Vista de KPIs por sucursal (`vw_kpis_sucursal`)
-# MAGIC    - Tabla resumen anual con CTAS (`resumen_anual_ventas`)
-# MAGIC    - Vista de crecimiento interanual con LAG y window functions
+# MAGIC 1. **CREATE VIEW** (vistas SQL que reutilizan la lógica sin duplicar datos)
+# MAGIC 2. **Unity Catalog** (jerarquía: catálogo → schema → tabla)
+# MAGIC 3. **CREATE TABLE AS SELECT** (materializar consultas como tablas físicas)
+# MAGIC 4. **GRANT/REVOKE** (permisos por tabla, schema y catálogo)
+# MAGIC 5. **Gobernanza de datos** (quién ve qué, por escrito)
+# MAGIC 6. **Data layer empresarial** (vistas de KPIs, resúmenes y crecimiento)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ### 🛠️ Guía rápida de Vistas y Unity Catalog
+# MAGIC ## 🎉 ¡Felicitaciones! Completaste el módulo 14
 # MAGIC
-# MAGIC **Caso 1: Crear vista reutilizable**
-# MAGIC ```sql
-# MAGIC CREATE OR REPLACE VIEW pandito_ds.default.vw_kpis AS
-# MAGIC SELECT sucursal_id, SUM(ventas) AS total, AVG(ventas) AS promedio
-# MAGIC FROM pandito_ds.default.ventas_mensuales_mendoza_h3
-# MAGIC GROUP BY sucursal_id;
-# MAGIC ```
+# MAGIC Ya dominas:
 # MAGIC
-# MAGIC **Caso 2: Crear tabla física con CTAS**
-# MAGIC ```sql
-# MAGIC CREATE TABLE IF NOT EXISTS pandito_ds.default.resumen AS
-# MAGIC SELECT YEAR(fecha) AS anio, sucursal_id, SUM(ventas) AS total
-# MAGIC FROM pandito_ds.default.ventas_mensuales_mendoza_h3
-# MAGIC GROUP BY YEAR(fecha), sucursal_id;
-# MAGIC ```
-# MAGIC
-# MAGIC **Caso 3: Otorgar permisos a un usuario**
-# MAGIC ```sql
-# MAGIC GRANT USE CATALOG ON CATALOG pandito_ds TO `user@email.com`;
-# MAGIC GRANT USE SCHEMA ON SCHEMA pandito_ds.default TO `user@email.com`;
-# MAGIC GRANT SELECT ON TABLE pandito_ds.default.ventas_mensuales_mendoza_h3 TO `user@email.com`;
-# MAGIC ```
-# MAGIC
-# MAGIC **Caso 4: Revocar permisos**
-# MAGIC ```sql
-# MAGIC REVOKE SELECT ON TABLE pandito_ds.default.ventas_mensuales_mendoza_h3
-# MAGIC FROM `user@email.com`;
-# MAGIC ```
-# MAGIC
-# MAGIC **Caso 5: Explorar la jerarquía de Unity Catalog**
-# MAGIC ```sql
-# MAGIC SHOW CATALOGS;
-# MAGIC SHOW SCHEMAS IN pandito_ds;
-# MAGIC SHOW TABLES IN pandito_ds.default;
-# MAGIC DESCRIBE TABLE pandito_ds.default.ventas_mensuales_mendoza_h3;
-# MAGIC ```
+# MAGIC ✅ Escribir SELECT, WHERE, ORDER BY y funciones agregadas.   
+# MAGIC ✅ Agrupar con GROUP BY, HAVING y CASE WHEN.   
+# MAGIC ✅ Combinar tablas con JOINs, subconsultas y CTEs.   
+# MAGIC ✅ Crear vistas y tablas con CREATE VIEW y CTAS.   
+# MAGIC ✅ Gestionar permisos con GRANT y REVOKE en Unity Catalog.   
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ### 🏆 Resumen del Módulo 14
+# MAGIC ## 💪 Reto final del módulo 14
 # MAGIC
-# MAGIC **Aprendiste:**
+# MAGIC **Proyecto integrador:**
 # MAGIC
-# MAGIC 1. **14_01 - SQL Editor Primeras Consultas:** SELECT, WHERE, ORDER BY, LIMIT, agregaciones
-# MAGIC 2. **14_02 - Agregaciones GROUP BY CASE WHEN:** GROUP BY, HAVING, CASE WHEN, window functions
-# MAGIC 3. **14_03 - JOINs Subconsultas CTEs:** INNER/LEFT/RIGHT JOIN, subconsultas, CTEs, EXISTS
-# MAGIC 4. **14_04 - Vistas Unity Catalog y Permisos:** CREATE VIEW, CTAS, GRANT/REVOKE, gobernanza
-# MAGIC
-# MAGIC **Habilidades adquiridas:**
-# MAGIC * ✅ Crear vistas SQL para reutilización y seguridad
-# MAGIC * ✅ Navegar la jerarquía de Unity Catalog (catálogo → schema → tabla)
-# MAGIC * ✅ Crear tablas físicas con CREATE TABLE AS SELECT
-# MAGIC * ✅ Configurar permisos con GRANT y REVOKE
-# MAGIC * ✅ Implementar gobernanza de datos profesional
+# MAGIC ✅ Consulta ventas de Los Andes Market con SELECT, WHERE y ORDER BY.   
+# MAGIC ✅ Construye el dashboard de KPIs por sucursal con GROUP BY y CASE WHEN.   
+# MAGIC ✅ Concilia libro vs extracto con un LEFT JOIN y un CTE.   
+# MAGIC ✅ Publica una vista de KPIs y otorga SELECT a un compañero.   
 # MAGIC
 # MAGIC ---
 # MAGIC
 # MAGIC
 # MAGIC <div style="background: linear-gradient(90deg, #2563eb 0%, #60a5fa 100%); padding: 20px; border-radius: 10px; color: white; text-align: center;">
 # MAGIC   <h3>🔒 ¡Módulo 14 Completado!</h3>
-# MAGIC   <p><i>"Dominas SQL Editor: desde SELECT hasta gobernanza con Unity Catalog. Ahora puedes construir capas de datos profesionales en Databricks."</i></p>
 # MAGIC </div>

@@ -32,21 +32,66 @@
 # MAGIC
 # MAGIC ## 📋 Pre-requisitos
 # MAGIC
-# MAGIC * ✅ Módulos 12-13 completados (PySpark Core y Transformación)
-# MAGIC * ✅ Conocimiento básico de DataFrames
-# MAGIC * ✅ Familiaridad con conceptos de tablas y columnas
+# MAGIC * ✅ Módulos 12-13 completados (PySpark Core y Transformación)  
+# MAGIC * ✅ Conocimiento básico de DataFrames  
+# MAGIC * ✅ Familiaridad con conceptos de tablas y columnas  
+# MAGIC * ⚠️ **Opcional:** Conocer SQL de otras bases (se hace el paralelo)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 📚 Contenido
+# MAGIC ## 🎯 ¿Por qué este notebook?
 # MAGIC
-# MAGIC 1. **Databricks SQL Editor** - Interfaz y características
-# MAGIC 2. **SELECT** - Extracción de columnas
-# MAGIC 3. **WHERE** - Filtrado de filas
-# MAGIC 4. **ORDER BY y LIMIT** - Ordenamiento y paginación
-# MAGIC 5. **Funciones agregadas** - COUNT, SUM, AVG, MIN, MAX
-# MAGIC 6. **DISTINCT** - Valores únicos
+# MAGIC **El desafío del lenguaje universal:**
+# MAGIC - SQL es el idioma común de todos los equipos de datos
+# MAGIC - El SQL Editor ejecuta consultas sobre Unity Catalog sin notebooks
+# MAGIC - PySpark API y SQL comparten el mismo motor de ejecución
+# MAGIC
+# MAGIC **Con este notebook:**
+# MAGIC - Dominas el SQL Editor de Databricks
+# MAGIC - Escribes SELECT, WHERE, ORDER BY y LIMIT
+# MAGIC - Aplicas funciones agregadas y DISTINCT
+# MAGIC - Consultas ventas reales de Los Andes Market en SQL puro
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## ⚠️ Regla de Oro
+# MAGIC
+# MAGIC > **"SQL es declarativo: dices QUÉ, Spark decide CÓMO"**
+# MAGIC > 
+# MAGIC > Al escribir consultas:
+# MAGIC > * SELECT columnas justas, nunca SELECT * sin necesidad
+# MAGIC > * WHERE filtra filas antes de mover datos
+# MAGIC > * Una consulta bien escrita ya es un plan optimizado
+# MAGIC >
+# MAGIC > SELECT * es la deuda técnica del SQL.
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## 📖 Contenido del notebook
+# MAGIC
+# MAGIC 1. **Databricks SQL Editor** - Interfaz y características  
+# MAGIC 2. **SELECT** - Extracción de columnas  
+# MAGIC 3. **WHERE** - Filtrado de filas  
+# MAGIC 4. **ORDER BY y LIMIT** - Ordenamiento y paginación  
+# MAGIC 5. **Funciones agregadas** - COUNT, SUM, AVG, MIN, MAX  
+# MAGIC 6. **DISTINCT** - Valores únicos  
 # MAGIC 7. **Caso integrador** - Análisis de ventas de Los Andes Market
+
+# COMMAND ----------
+
+# DBTITLE 1,💾 Datos del Proyecto
+# MAGIC %md
+# MAGIC ## 💾 Los datos del proyecto: primeras consultas en SQL puro
+# MAGIC
+# MAGIC Accedemos al **dataset oficial de Los Andes Market** directamente con SQL, sin DataFrames ni Python: la tabla vive en Unity Catalog y el editor la consulta tal cual.
+# MAGIC
+# MAGIC ### 🔑 Qué hace la siguiente celda
+# MAGIC
+# MAGIC 1. Se posiciona en el contexto con `USE CATALOG pandito_ds` y `USE SCHEMA default`
+# MAGIC 2. Previsualiza la tabla con `SELECT * ... LIMIT 10`
+# MAGIC 3. Explora su estructura con `DESCRIBE TABLE` y cuenta los registros con `COUNT(*)`
+# MAGIC
+# MAGIC > 💡 Fíjate en el cambio de registro: ya no hay `spark.table(...)` ni `.show()` — declaramos **QUÉ** queremos y Spark decide **CÓMO** ejecutarlo. Es el mismo motor de los módulos 11–13, ahora con su idioma nativo.
 
 # COMMAND ----------
 

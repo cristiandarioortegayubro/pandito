@@ -15,6 +15,8 @@
 # MAGIC
 # MAGIC ## 🎯 Objetivos de aprendizaje
 # MAGIC
+# MAGIC Al finalizar este notebook serás capaz de:
+# MAGIC
 # MAGIC ✅ **Entender** qué es Delta Lake y sus ventajas  
 # MAGIC ✅ **Aplicar** operaciones ACID en tablas Delta  
 # MAGIC ✅ **Usar** Time Travel para auditoría y rollback  
@@ -25,17 +27,63 @@
 # MAGIC ---
 # MAGIC
 # MAGIC ## 📋 Pre-requisitos
-# MAGIC * ✅ Notebooks 15_01 y 15_02 completados
-# MAGIC * ✅ Conocimiento de PySpark SQL
+# MAGIC
+# MAGIC * ✅ Notebooks 15_01 y 15_02 completados  
+# MAGIC * ✅ Conocimiento de PySpark SQL  
+# MAGIC * ⚠️ **Opcional:** Conocer formatos de almacenamiento (Parquet, Avro — se contrastan)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 📚 Contenido
-# MAGIC 1. **Delta Lake** - Formato ACID para data lakes
-# MAGIC 2. **CREATE TABLE Delta** - Crear tablas transaccionales
-# MAGIC 3. **Time Travel** - Versionado y rollback
-# MAGIC 4. **MERGE/UPDATE/DELETE** - Operaciones ACID
+# MAGIC ## 🎯 ¿Por qué este notebook?
+# MAGIC
+# MAGIC **El desafío del dato auditable:**
+# MAGIC - Un CSV sobrescrito pierde el historial para siempre
+# MAGIC - Delta Lake agrega ACID y versionado al data lake
+# MAGIC - Time Travel audita y revierte cualquier tabla en segundos
+# MAGIC
+# MAGIC **Con este notebook:**
+# MAGIC - Creas tablas transaccionales con USING DELTA
+# MAGIC - Consultas versiones pasadas con VERSION AS OF
+# MAGIC - Haces upserts atómicos con MERGE
+# MAGIC - Mantienes la tabla con OPTIMIZE y VACUUM
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## ⚠️ Regla de Oro
+# MAGIC
+# MAGIC > **"Escribe Delta en producción: ACID, versionado y MERGE"**
+# MAGIC > 
+# MAGIC > Al almacenar datos:
+# MAGIC > * USING DELTA crea la tabla transaccional
+# MAGIC > * VERSION AS OF consulta el pasado sin restaurar nada
+# MAGIC > * MERGE hace upsert atómico; OPTIMIZE compacta y VACUUM limpia
+# MAGIC >
+# MAGIC > Un parquet sobrescrito no vuelve; Delta sí.
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## 📖 Contenido del notebook
+# MAGIC
+# MAGIC 1. **Delta Lake** - Formato ACID para data lakes  
+# MAGIC 2. **CREATE TABLE Delta** - Crear tablas transaccionales  
+# MAGIC 3. **Time Travel** - Versionado y rollback  
+# MAGIC 4. **MERGE/UPDATE/DELETE** - Operaciones ACID  
 # MAGIC 5. **OPTIMIZE y VACUUM** - Mantenimiento de tablas
+
+# COMMAND ----------
+
+# DBTITLE 1,💾 Datos del Proyecto
+# MAGIC %md
+# MAGIC ## 💾 Los datos del proyecto: verificando la capa Delta
+# MAGIC
+# MAGIC Antes de operar con transacciones ACID, confirmamos que las tablas del proyecto en Unity Catalog son tablas **Delta**.
+# MAGIC
+# MAGIC ### 🔑 Qué hace la siguiente celda
+# MAGIC
+# MAGIC 1. Se posiciona en el contexto con `USE CATALOG` / `USE SCHEMA` (vía `spark.sql`)
+# MAGIC 2. Ejecuta `DESCRIBE TABLE EXTENDED` sobre `ventas_mensuales_mendoza_h3` — el metadato que revela el formato de la tabla y sus propiedades Delta
+# MAGIC
+# MAGIC > 💡 Si el formato dice Delta, tenemos garantías ACID, transaction log (`_delta_log/`) y **Time Travel**: cada operación sobre la tabla crea una versión auditable que podremos consultar con `VERSION AS OF`.
 
 # COMMAND ----------
 

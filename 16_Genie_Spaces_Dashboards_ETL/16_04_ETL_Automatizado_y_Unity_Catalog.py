@@ -15,6 +15,8 @@
 # MAGIC
 # MAGIC ## 🎯 Objetivos de aprendizaje
 # MAGIC
+# MAGIC Al finalizar este notebook serás capaz de:
+# MAGIC
 # MAGIC ✅ **Automatizar** pipelines con Databricks Jobs  
 # MAGIC ✅ **Configurar** catálogos y schemas en Unity Catalog  
 # MAGIC ✅ **Aplicar** gobernanza de datos  
@@ -25,17 +27,64 @@
 # MAGIC ---
 # MAGIC
 # MAGIC ## 📋 Pre-requisitos
-# MAGIC * ✅ Módulos 14-15 completados (SQL Editor, Delta Lake)
-# MAGIC * ✅ Notebook 16_03 (Genie Code avanzado)
+# MAGIC
+# MAGIC * ✅ Módulos 14-15 completados (SQL Editor, Delta Lake)  
+# MAGIC * ✅ Notebook 16_03 (Genie Code avanzado)  
+# MAGIC * ⚠️ **Opcional:** Conocer el cron de Linux (se explican las expresiones)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 📚 Contenido
-# MAGIC 1. **Unity Catalog** - Arquitectura de gobernanza
-# MAGIC 2. **Databricks Jobs** - Automatización de notebooks
-# MAGIC 3. **Programación** - Cron y triggers
-# MAGIC 4. **Monitoreo** - Alertas y notificaciones
+# MAGIC ## 🎯 ¿Por qué este notebook?
+# MAGIC
+# MAGIC **El desafío de la automatización:**
+# MAGIC - Un pipeline manual no escala: alguien tiene que ejecutarlo
+# MAGIC - Jobs ejecuta notebooks con cron y alertas automáticas
+# MAGIC - Bronze/Silver/Gold ordena el lakehouse con gobernanza
+# MAGIC
+# MAGIC **Con este notebook:**
+# MAGIC - Automatizas pipelines con Databricks Jobs
+# MAGIC - Programas ejecuciones con cron y monitoreas con alertas
+# MAGIC - Implementas la arquitectura Bronze/Silver/Gold
+# MAGIC - Cierras el ciclo con permisos en Unity Catalog
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## ⚠️ Regla de Oro
+# MAGIC
+# MAGIC > **"Bronze crudo, Silver limpio, Gold listo para BI"**
+# MAGIC > 
+# MAGIC > Al automatizar pipelines:
+# MAGIC > * Cada capa tiene un propósito y un schema propio
+# MAGIC > * El cron dispara; las alertas avisan cuando falla
+# MAGIC > * Idempotencia: el job puede re-ejecutarse sin miedo
+# MAGIC >
+# MAGIC > Un job sin alertas es un pipeline que falla en silencio.
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## 📖 Contenido del notebook
+# MAGIC
+# MAGIC 1. **Unity Catalog** - Arquitectura de gobernanza  
+# MAGIC 2. **Databricks Jobs** - Automatización de notebooks  
+# MAGIC 3. **Programación** - Cron y triggers  
+# MAGIC 4. **Monitoreo** - Alertas y notificaciones  
 # MAGIC 5. **Pipeline productivo** - Caso integrador completo
+
+# COMMAND ----------
+
+# DBTITLE 1,💾 Datos del Proyecto
+# MAGIC %md
+# MAGIC ## 💾 Los datos del proyecto: el inventario a automatizar
+# MAGIC
+# MAGIC Recorremos la estructura de Unity Catalog donde vive el **dataset oficial de Los Andes Market** y dejamos anotada la ruta para automatizar su pipeline con **Databricks Jobs**.
+# MAGIC
+# MAGIC ### 🔑 Qué hace la siguiente celda
+# MAGIC
+# MAGIC 1. Se posiciona en el contexto con `USE CATALOG` / `USE SCHEMA` (vía `spark.sql`)
+# MAGIC 2. Lista todas las tablas del schema con `SHOW TABLES` — el inventario real que consume el pipeline
+# MAGIC 3. Imprime la guía de 5 pasos para automatizar un notebook ETL con Jobs (cron y alertas)
+# MAGIC
+# MAGIC > 💡 Antes de automatizar hay que conocer qué se gobierna: este inventario es el punto de partida para la arquitectura Bronze/Silver/Gold del notebook.
 
 # COMMAND ----------
 
@@ -371,130 +420,43 @@ print("\n" + "="*70)
 
 # DBTITLE 1,🎓 Conclusiones
 # MAGIC %md
-# MAGIC ## 🎓 Conclusiones del Notebook 16_04
+# MAGIC ## 🎓 Conclusiones
 # MAGIC
 # MAGIC ### ✅ Lo que aprendiste
 # MAGIC
-# MAGIC 1. **Unity Catalog — gobernanza completa:**
-# MAGIC    ```sql
-# MAGIC    -- Jerarquia: Metastore > Catalogo > Schema > Tabla
-# MAGIC    SHOW CATALOGS;
-# MAGIC    SHOW SCHEMAS IN pandito_ds;
-# MAGIC    SHOW TABLES IN pandito_ds.default;
-# MAGIC    DESCRIBE TABLE pandito_ds.default.ventas_mensuales_mendoza_h3;
-# MAGIC    ```
-# MAGIC
-# MAGIC 2. **Databricks Jobs — automatizacion de notebooks:**
-# MAGIC    ```python
-# MAGIC    # Flujo: Notebook con pipeline ETL > Jobs > Create Job
-# MAGIC    # Trigger: Cron (periodico), File arrival (evento), Manual
-# MAGIC    # Cron diario a las 8 AM: "0 0 8 * * ?"
-# MAGIC    # Cron cada lunes a las 6 AM: "0 0 6 ? * MON"
-# MAGIC    ```
-# MAGIC
-# MAGIC 3. **Arquitectura Bronze/Silver/Gold:**
-# MAGIC    ```python
-# MAGIC    # Bronze (Raw): datos crudos sin validar
-# MAGIC    df_raw.write.format("delta").saveAsTable("pandito_ds.staging.ventas_bronze")
-# MAGIC    # Silver (Clean): limpios, validados, enriquecidos
-# MAGIC    df_clean.write.format("delta").saveAsTable("pandito_ds.staging.ventas_silver")
-# MAGIC    # Gold (BI): agregados para dashboards
-# MAGIC    df_gold.write.format("delta").saveAsTable("pandito_ds.default.ventas_gold")
-# MAGIC    ```
-# MAGIC
-# MAGIC 4. **Pipeline ETL productivo completo:**
-# MAGIC    ```python
-# MAGIC    # EXTRACT: leer de Unity Catalog
-# MAGIC    df_raw = spark.table("pandito_ds.default.ventas_mensuales_mendoza_h3")
-# MAGIC    # TRANSFORM: limpiar + enriquecer
-# MAGIC    df_clean = (df_raw.dropDuplicates()
-# MAGIC        .na.drop(subset=["ventas", "fecha"])
-# MAGIC        .withColumn("anio", year("fecha"))
-# MAGIC        .withColumn("nivel", when(col("ventas") > 80000, "Alto").otherwise("Bajo")))
-# MAGIC    # LOAD: escribir a Delta
-# MAGIC    df_clean.write.format("delta").mode("overwrite").saveAsTable("pandito_ds.staging.ventas_silver")
-# MAGIC    # VERIFY: control de calidad
-# MAGIC    assert spark.table("pandito_ds.staging.ventas_silver").count() > 0
-# MAGIC    ```
-# MAGIC
-# MAGIC 5. **Monitoreo y alertas:**
-# MAGIC    - Email notification si el Job falla
-# MAGIC    - Retry automatico (hasta 3 intentos)
-# MAGIC    - Timeout (ej: 2 horas maximo)
-# MAGIC    - Slack/webhook para alertas en tiempo real
+# MAGIC 1. **Unity Catalog** (jerarquía: catálogo → schema → tabla)
+# MAGIC 2. **Databricks Jobs** (automatización de notebooks con cron y triggers)
+# MAGIC 3. **Arquitectura Bronze/Silver/Gold** (crudo → limpio → listo para BI)
+# MAGIC 4. **Pipeline ETL productivo** (extract, transform, load, verify)
+# MAGIC 5. **Monitoreo y alertas** (email, reintentos automáticos, timeout)
+# MAGIC 6. **Gobernanza de datos** (GRANT/REVOKE en cada capa)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ### 🛠️ Guía rápida de ETL Automatizado
+# MAGIC ## 🎉 ¡Felicitaciones! Completaste el módulo 16
 # MAGIC
-# MAGIC **Caso 1: Pipeline Bronze/Silver/Gold**
-# MAGIC ```python
-# MAGIC # Bronze
-# MAGIC df_raw.write.format("delta").mode("overwrite").saveAsTable("pandito_ds.staging.bronze")
-# MAGIC # Silver (limpieza)
-# MAGIC df_clean = df_raw.dropDuplicates().na.drop(subset=["ventas"])
-# MAGIC df_clean.write.format("delta").mode("overwrite").saveAsTable("pandito_ds.staging.silver")
-# MAGIC # Gold (agregados para BI)
-# MAGIC df_gold = df_clean.groupBy("sucursal_id", "anio").agg(sum("ventas").alias("total"))
-# MAGIC df_gold.write.format("delta").mode("overwrite").saveAsTable("pandito_ds.default.gold")
-# MAGIC ```
+# MAGIC Ya dominas:
 # MAGIC
-# MAGIC **Caso 2: Programar Job con cron**
-# MAGIC ```python
-# MAGIC # Diario a las 8 AM
-# MAGIC schedule = "0 0 8 * * ?"
-# MAGIC # Cada lunes a las 6 AM
-# MAGIC schedule = "0 0 6 ? * MON"
-# MAGIC # Cada 15 minutos
-# MAGIC schedule = "0 0/15 * * * ?"
-# MAGIC ```
-# MAGIC
-# MAGIC **Caso 3: Control de calidad con assertions**
-# MAGIC ```python
-# MAGIC df_result = spark.table("pandito_ds.default.ventas_gold_anual")
-# MAGIC assert df_result.count() > 0, "Sin datos en Gold"
-# MAGIC assert df_result.filter(col("ventas_anuales").isNull()).count() == 0, "Nulos en ventas"
-# MAGIC print("Control de calidad pasado")
-# MAGIC ```
-# MAGIC
-# MAGIC **Caso 4: Permisos en Unity Catalog**
-# MAGIC ```sql
-# MAGIC GRANT USE CATALOG ON CATALOG pandito_ds TO `user@email.com`;
-# MAGIC GRANT USE SCHEMA ON SCHEMA pandito_ds.default TO `user@email.com`;
-# MAGIC GRANT SELECT ON TABLE pandito_ds.default.ventas_gold_anual TO `user@email.com`;
-# MAGIC ```
-# MAGIC
-# MAGIC **Caso 5: Configurar alertas de Job**
-# MAGIC ```python
-# MAGIC # En Databricks Jobs UI:
-# MAGIC # 1. Job > Edit > Notifications
-# MAGIC # 2. Email on failure: data-team@company.com
-# MAGIC # 3. Retry on failure: 3 intentos
-# MAGIC # 4. Timeout: 2 horas
-# MAGIC ```
+# MAGIC ✅ Crear Genie Spaces para consultas conversacionales.   
+# MAGIC ✅ Construir dashboards AI/BI con Lakeview.   
+# MAGIC ✅ Generar pipelines ETL con Genie Code.   
+# MAGIC ✅ Automatizar ejecuciones con Databricks Jobs.   
+# MAGIC ✅ Implementar Bronze/Silver/Gold con gobernanza.   
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ### 🏆 Resumen del Módulo 16
+# MAGIC ## 💪 Reto final del módulo 16
 # MAGIC
-# MAGIC **Aprendiste:**
+# MAGIC **Proyecto integrador:**
 # MAGIC
-# MAGIC 1. **16_01 - Genie Spaces Consultas Conversacionales:** Lenguaje natural a SQL, democratizacion de datos
-# MAGIC 2. **16_02 - Dashboards AI/BI Lakeview:** Dashboards nativos, widgets, filtros drag-and-drop
-# MAGIC 3. **16_03 - Genie Code PySpark/SQL Avanzado:** Migracion Pandas a PySpark, ETL con IA, validacion
-# MAGIC 4. **16_04 - ETL Automatizado y Unity Catalog:** Jobs, Bronze/Silver/Gold, gobernanza, monitoreo
-# MAGIC
-# MAGIC **Habilidades adquiridas:**
-# MAGIC * ✅ Crear Genie Spaces para consultas conversacionales
-# MAGIC * ✅ Construir dashboards AI/BI con Lakeview
-# MAGIC * ✅ Generar pipelines ETL con Genie Code
-# MAGIC * ✅ Automatizar ejecuciones con Databricks Jobs
-# MAGIC * ✅ Implementar arquitectura Bronze/Silver/Gold con gobernanza
+# MAGIC ✅ Crea un Genie Space sobre las tablas de Los Andes Market.   
+# MAGIC ✅ Publica un dashboard AI/BI con KPIs y filtros por sucursal.   
+# MAGIC ✅ Automatiza el ETL Bronze/Silver/Gold con un Job diario.   
+# MAGIC ✅ Configura alertas por email y otorga permisos en Unity Catalog.   
 # MAGIC
 # MAGIC ---
 # MAGIC
 # MAGIC
 # MAGIC <div style="background: linear-gradient(90deg, #2563eb 0%, #60a5fa 100%); padding: 20px; border-radius: 10px; color: white; text-align: center;">
 # MAGIC   <h3>🏗️ ¡Módulo 16 Completado!</h3>
-# MAGIC   <p><i>"Dominas Genie Spaces, Dashboards AI/BI y ETL Automatizado. Ahora puedes construir pipelines productivos con gobernanza de datos."</i></p>
 # MAGIC </div>

@@ -23,7 +23,7 @@ El título hace referencia a **Pandas**, la biblioteca más popular de Python pa
 ✅ **Profesionales de Ciencias Económicas** que necesitan automatizar KPIs y reportes  
 ✅ **Emprendedores y Product Managers** que quieren tomar decisiones basadas en datos  
 ✅ **Estudiantes y Autodidactas** sin experiencia previa en programación  
-✅ **Equipos de Data Analitycs** que buscan democratizar analítica con herramientas de IA
+✅ **Equipos de Data Analytics** que buscan democratizar analítica con herramientas de IA
 
 ---
 
@@ -56,25 +56,25 @@ El título hace referencia a **Pandas**, la biblioteca más popular de Python pa
 El repositorio contiene **18 módulos progresivos** con más de **60 notebooks prácticos**:
 
 ### 🔰 Fundamentos (Módulos 1-4)
-- **01** - Entorno Databricks Free Edition & GitHub
-- **02** - Python: Fundamentos y Estructuras de Control
-- **03** - Pandas: Series y DataFrames
-- **04** - Genie Code: Tu Copiloto de IA
+- **01** - Entorno Databricks Free Edition & GitHub (incluye introducción a Python)
+- **02** - Guía Rápida de Genie Code: Tu Copiloto de IA
+- **03** - Pandas: Fundamentos (Series y DataFrames)
+- **04** - Limpieza y Preparación de Datos
 
-### 📊 Manipulación de Datos (Módulos 5-7)
-- **05** - Limpieza y Preparación de Datos
-- **06** - Reshaping y Conciliaciones
-- **07** - Agregaciones y Métricas KPI
+### 📊 Manipulación y Métricas (Módulos 5-7)
+- **05** - Reshaping y Conciliaciones
+- **06** - Agregaciones y Métricas KPI
+- **07** - Series de Tiempo Financieras
 
-### 📈 Análisis Especializado (Módulos 8-11)
-- **08** - Series de Tiempo Financieras
-- **09** - Visualización con Plotly
-- **10** - Analítica Geoespacial con GeoPandas
-- **11** - Indexación Hexagonal (Uber H3)
+### 📈 Visualización y Geoespacial (Módulos 8-10)
+- **08** - Visualización con Plotly y Dashboards
+- **09** - Analítica Geoespacial con GeoPandas
+- **10** - Indexación Hexagonal (Uber H3)
 
-### ⚡ Big Data & SQL (Módulos 12-15)
-- **12** - PySpark Core y SparkSession
-- **13** - PySpark Transformación Avanzada
+### ⚡ Big Data & SQL (Módulos 11-15)
+- **11** - PySpark Core y SparkSession
+- **12** - PySpark Transformación Avanzada
+- **13** - Performance y Optimización de Spark (Caching, Skew, AQE)
 - **14** - SQL Editor y Databricks SQL
 - **15** - Delta Lake, Window Functions y Optimización
 
@@ -82,6 +82,22 @@ El repositorio contiene **18 módulos progresivos** con más de **60 notebooks p
 - **16** - Genie Spaces, Dashboards AI/BI y ETL
 - **17** - Machine Learning con MLflow
 - **18** - Proyectos Integradores & GitHub Portfolio
+
+---
+
+### 🧬 Estructura académica estándar de cada notebook
+
+Todos los notebooks del libro siguen el mismo patrón pedagógico verificado:
+
+| Sección | Contenido |
+|---------|-----------|
+| 📖 **Portada** | Objetivos, pre-requisitos, regla de oro y contenido del notebook |
+| 💾 **Datos del Proyecto** | Qué hace la celda de carga: dataset, registros y fallback |
+| 📚 **Teoría** | Conceptos con sintaxis, tablas comparativas y ejemplos |
+| 💻 **Práctica** | Ejercicios ejecutables alternados con la teoría |
+| 🎓 **Conclusiones** | Lo aprendido, reglas de oro y guía de decisión |
+
+> 💡 El dataset oficial del libro es **Los Andes Market** (ventas mensuales de sucursales en Mendoza, Argentina), generado por el notebook `02_05_Preparacion_Datos_Empresariales.ipynb` y publicado en Unity Catalog como `pandito_ds.default.ventas_mensuales_mendoza_h3`.
 
 ---
 
@@ -159,13 +175,13 @@ pandito/
 ### 🔹 Track Básico (8-10 semanas)
 Ideal para principiantes absolutos:
 ```
-Módulos: 01 → 02 → 03 → 04 → 07 → 09 → 16 → 18
+Módulos: 01 → 02 → 03 → 04 → 06 → 08 → 16 → 18
 ```
 
 ### 🔸 Track Intermedio (12-14 semanas)
 Para quienes conocen Python básico:
 ```
-Módulos: 01 → 02 → 03 → 04 → 05 → 07 → 09 → 12 → 14 → 16 → 17 → 18
+Módulos: 01 → 02 → 03 → 04 → 06 → 08 → 11 → 14 → 16 → 17 → 18
 ```
 
 ### 🔺 Track Avanzado (18-22 semanas)

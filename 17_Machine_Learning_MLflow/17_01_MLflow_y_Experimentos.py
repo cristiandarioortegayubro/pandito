@@ -15,6 +15,8 @@
 # MAGIC
 # MAGIC ## 🎯 Objetivos de aprendizaje
 # MAGIC
+# MAGIC Al finalizar este notebook serás capaz de:
+# MAGIC
 # MAGIC ✅ **Entender** qué es MLflow y su arquitectura  
 # MAGIC ✅ **Crear** experimentos y registrar runs  
 # MAGIC ✅ **Trackear** parámetros, métricas y artifacts  
@@ -26,20 +28,65 @@
 # MAGIC
 # MAGIC ## 📋 Pre-requisitos
 # MAGIC
-# MAGIC * ✅ Módulos 05-15 completados (Pandas, SQL, PySpark)
-# MAGIC * ✅ Conocimiento básico de estadística
-# MAGIC * ✅ Familiaridad con DataFrames
+# MAGIC * ✅ Módulos 05-15 completados (Pandas, SQL, PySpark)  
+# MAGIC * ✅ Conocimiento básico de estadística  
+# MAGIC * ✅ Familiaridad con DataFrames  
+# MAGIC * ⚠️ **Opcional:** Conocer scikit-learn (se instala y explica desde cero)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 📚 Contenido
+# MAGIC ## 🎯 ¿Por qué este notebook?
 # MAGIC
-# MAGIC 1. **¿Qué es MLflow?** - Plataforma de ciclo de vida ML
-# MAGIC 2. **Experimentos y Runs** - Estructura de tracking
-# MAGIC 3. **Parámetros, Métricas y Artifacts** - Qué registrar
-# MAGIC 4. **Autologging** - Tracking automático
-# MAGIC 5. **Comparación de runs** - Análisis visual
+# MAGIC **El desafío del experimento reproducible:**
+# MAGIC - Entrenar sin tracking es adivinar: ¿qué parámetros produjeron el mejor modelo?
+# MAGIC - El notebook que entrenó el modelo se pierde o cambia
+# MAGIC - MLflow registra cada run: parámetros, métricas y artifacts
+# MAGIC
+# MAGIC **Con este notebook:**
+# MAGIC - Creas experimentos y registras runs
+# MAGIC - Trackeas parámetros, métricas y artifacts
+# MAGIC - Usas autologging para tracking automático
+# MAGIC - Comparas runs visualmente antes de elegir modelo
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## ⚠️ Regla de Oro
+# MAGIC
+# MAGIC > **"Si no está trackeado, no existió"**
+# MAGIC > 
+# MAGIC > Al experimentar:
+# MAGIC > * Cada run registra parámetros, métricas y artifacts
+# MAGIC > * autolog captura todo sin código extra
+# MAGIC > * Compara los runs antes de elegir el modelo
+# MAGIC >
+# MAGIC > Un modelo sin historial no es reproducible.
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## 📖 Contenido del notebook
+# MAGIC
+# MAGIC 1. **¿Qué es MLflow?** - Plataforma de ciclo de vida ML  
+# MAGIC 2. **Experimentos y Runs** - Estructura de tracking  
+# MAGIC 3. **Parámetros, Métricas y Artifacts** - Qué registrar  
+# MAGIC 4. **Autologging** - Tracking automático  
+# MAGIC 5. **Comparación de runs** - Análisis visual  
 # MAGIC 6. **Caso integrador** - Primer experimento completo
+
+# COMMAND ----------
+
+# DBTITLE 1,💾 Datos del Proyecto
+# MAGIC %md
+# MAGIC ## 💾 Los datos del proyecto: el insumo del primer experimento ML
+# MAGIC
+# MAGIC Entramos al mundo del Machine Learning cargando el **dataset oficial de Los Andes Market** desde Unity Catalog — ahora como materia prima de modelos predictivos.
+# MAGIC
+# MAGIC ### 🔑 Qué hace la siguiente celda
+# MAGIC
+# MAGIC 1. Carga `ventas_mensuales_mendoza_h3` con `spark.table(...).toPandas()` (para scikit-learn) e importa `mlflow` y `sklearn`
+# MAGIC 2. Imprime el inventario del dataset: registros, período y sucursales únicas
+# MAGIC 3. Define `USAR_DATOS_REALES` con **fallback a datos sintéticos** si la tabla no está disponible
+# MAGIC
+# MAGIC > 💡 Este dataset será el sujeto de todos los experimentos del módulo 17: cada modelo que entrenemos (regresión, clasificación, clustering) y cada run de MLflow partirá de estas ventas mensuales.
 
 # COMMAND ----------
 

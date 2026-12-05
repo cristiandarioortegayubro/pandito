@@ -15,6 +15,8 @@
 # MAGIC
 # MAGIC ## 🎯 Objetivos de aprendizaje
 # MAGIC
+# MAGIC Al finalizar este notebook serás capaz de:
+# MAGIC
 # MAGIC ✅ **Entender** qué es Genie Spaces y cómo funciona  
 # MAGIC ✅ **Crear** un Genie Space sobre tablas de Unity Catalog  
 # MAGIC ✅ **Hacer** consultas en lenguaje natural  
@@ -26,19 +28,64 @@
 # MAGIC
 # MAGIC ## 📋 Pre-requisitos
 # MAGIC
-# MAGIC * ✅ Módulos 05-15 completados
-# MAGIC * ✅ Tablas en Unity Catalog (pandito_ds.default)
-# MAGIC * ✅ Familiaridad con SQL y PySpark
+# MAGIC * ✅ Módulos 05-15 completados  
+# MAGIC * ✅ Tablas en Unity Catalog (pandito_ds.default)  
+# MAGIC * ✅ Familiaridad con SQL y PySpark  
+# MAGIC * ⚠️ **Opcional:** Haber usado asistentes de IA (se explica el flujo completo)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 📚 Contenido
+# MAGIC ## 🎯 ¿Por qué este notebook?
 # MAGIC
-# MAGIC 1. **¿Qué es Genie Spaces?** - Data rooms con IA
-# MAGIC 2. **Crear un Genie Space** - Configuración
-# MAGIC 3. **Consultas conversacionales** - Lenguaje natural a SQL
-# MAGIC 4. **Genie Spaces vs Genie Code** - Diferencias
+# MAGIC **El desafío de la democratización:**
+# MAGIC - No todo el equipo sabe SQL
+# MAGIC - El negocio necesita respuestas ahora, no un reporte para la semana próxima
+# MAGIC - Genie Spaces traduce lenguaje natural a SQL sobre tus tablas gobernadas
+# MAGIC
+# MAGIC **Con este notebook:**
+# MAGIC - Creas un Genie Space sobre tus tablas de Unity Catalog
+# MAGIC - Consultas en lenguaje natural y auditas el SQL generado
+# MAGIC - Diferencias Genie Spaces (conversación) de Genie Code (agente de código)
+# MAGIC - Llevas el análisis sin código a usuarios de negocio
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## ⚠️ Regla de Oro
+# MAGIC
+# MAGIC > **"Genie responde con las tablas que tú le das"**
+# MAGIC > 
+# MAGIC > Al crear Genie Spaces:
+# MAGIC > * El Space solo ve las tablas seleccionadas: gobernanza primero
+# MAGIC > * El SQL generado es auditable: revísalo antes de confiar
+# MAGIC > * Genie Spaces ≠ Genie Code: conversación vs agente de código
+# MAGIC >
+# MAGIC > La calidad de la respuesta nace de la calidad de las tablas.
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## 📖 Contenido del notebook
+# MAGIC
+# MAGIC 1. **¿Qué es Genie Spaces?** - Data rooms con IA  
+# MAGIC 2. **Crear un Genie Space** - Configuración  
+# MAGIC 3. **Consultas conversacionales** - Lenguaje natural a SQL  
+# MAGIC 4. **Genie Spaces vs Genie Code** - Diferencias  
 # MAGIC 5. **Casos de uso empresariales** - Análisis sin código
+
+# COMMAND ----------
+
+# DBTITLE 1,💾 Datos del Proyecto
+# MAGIC %md
+# MAGIC ## 💾 Los datos del proyecto: la tabla que alimentará a Genie
+# MAGIC
+# MAGIC Verificamos que el **dataset oficial de Los Andes Market** está disponible y bien descrito: es la tabla sobre la que crearemos un **Genie Space** conversacional.
+# MAGIC
+# MAGIC ### 🔑 Qué hace la siguiente celda
+# MAGIC
+# MAGIC 1. Carga `ventas_mensuales_mendoza_h3` (aquí sí con `.toPandas()`, para explorarla localmente) y convierte `fecha` a datetime
+# MAGIC 2. Imprime el inventario que Genie necesita entender: registros, columnas, sucursales únicas y período cubierto
+# MAGIC 3. Imprime la guía de 4 pasos para crear el Genie Space en la interfaz de Databricks
+# MAGIC
+# MAGIC > 💡 La calidad de las respuestas de un Genie Space depende de la descripción de las columnas: cuánto mejor documentada la tabla, mejor traduce las preguntas de negocio a SQL.
 
 # COMMAND ----------
 

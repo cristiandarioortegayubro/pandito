@@ -13,7 +13,9 @@
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 🎯 Objetivos
+# MAGIC ## 🎯 Objetivos de aprendizaje
+# MAGIC
+# MAGIC Al finalizar este notebook serás capaz de:
 # MAGIC
 # MAGIC ✅ **Integrar** GeoPandas, H3, PySpark y SQL  
 # MAGIC ✅ **Procesar** datos geoespaciales a escala  
@@ -24,16 +26,63 @@
 # MAGIC ---
 # MAGIC
 # MAGIC ## 📋 Pre-requisitos
-# MAGIC * ✅ Módulos 10 (H3), 11-12 (PySpark), 16 (Dashboards)
+# MAGIC
+# MAGIC * ✅ Módulos 10 (H3), 11-12 (PySpark), 16 (Dashboards)  
+# MAGIC * ⚠️ **Opcional:** Conocer GIS y shapefiles (se usa la malla H3 hexagonal)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 📚 Contenido
-# MAGIC 1. Carga de datos geoespaciales
-# MAGIC 2. Indexación H3 con PySpark
-# MAGIC 3. Análisis de densidad por hexágono
-# MAGIC 4. Optimización de sucursales
-# MAGIC 5. Dashboard geoespacial
+# MAGIC ## 🎯 ¿Por qué este notebook?
+# MAGIC
+# MAGIC **El desafío de la escala:**
+# MAGIC - GeoPandas se queda sin memoria con millones de puntos
+# MAGIC - H3 + PySpark procesan la geografía de forma distribuida
+# MAGIC - El resultado: mapa de densidad de ventas del país completo
+# MAGIC
+# MAGIC **Con este notebook:**
+# MAGIC - Integras GeoPandas, H3, PySpark y SQL en un solo flujo
+# MAGIC - Calculas densidad de ventas por hexágono
+# MAGIC - Optimizas ubicaciones de sucursales (cobertura y canibalización)
+# MAGIC - Publicas el dashboard geoespacial ejecutivo
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## ⚠️ Regla de Oro
+# MAGIC
+# MAGIC > **"Piensa en hexágonos, procesa distribuido"**
+# MAGIC > 
+# MAGIC > Al procesar geografía a escala:
+# MAGIC > * H3 convierte coordenadas en índices: el join se vuelve barato
+# MAGIC > * PySpark paraleliza; GeoPandas solo al final, para visualizar
+# MAGIC > * La resolución H3 define el nivel de detalle: elígela con criterio
+# MAGIC >
+# MAGIC > Millones de puntos solo viven en un DataFrame distribuido.
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## 📖 Contenido del notebook
+# MAGIC
+# MAGIC 1. **Carga geoespacial** - Sucursales y ventas  
+# MAGIC 2. **Indexación H3 con PySpark** - Escala distribuida  
+# MAGIC 3. **Densidad por hexágono** - Mapas de calor  
+# MAGIC 4. **Optimización de sucursales** - Cobertura y canibalización  
+# MAGIC 5. **Dashboard geoespacial** - Publicación ejecutiva
+
+# COMMAND ----------
+
+# DBTITLE 1,💾 Datos del Proyecto
+# MAGIC %md
+# MAGIC ## 💾 Los datos del proyecto: geografía y ventas juntas
+# MAGIC
+# MAGIC Tercer **proyecto integrador**: cargamos el **dataset oficial de Los Andes Market** en su versión geoespacial — cada registro lleva sus coordenadas y su índice hexagonal H3.
+# MAGIC
+# MAGIC ### 🔑 Qué hace la siguiente celda
+# MAGIC
+# MAGIC 1. Carga `ventas_mensuales_mendoza_h3` con `spark.table(...).toPandas()` y normaliza `fecha`
+# MAGIC 2. Verifica las columnas geográficas: cuántos índices `h3_index` únicos y el rango de `lat`/`lon` cubierto
+# MAGIC 3. Define `USAR_DATOS_REALES` con fallback
+# MAGIC
+# MAGIC > 💡 Esa combinación (ventas + hexágonos + coordenadas) es exactamente el insumo del análisis territorial: agregaremos ventas por hexágono, detectaremos hot-spots y clasificaremos zonas de expansión.
 
 # COMMAND ----------
 

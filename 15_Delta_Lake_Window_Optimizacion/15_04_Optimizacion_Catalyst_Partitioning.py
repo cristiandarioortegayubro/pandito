@@ -13,7 +13,9 @@
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 🎯 Objetivos
+# MAGIC ## 🎯 Objetivos de aprendizaje
+# MAGIC
+# MAGIC Al finalizar este notebook serás capaz de:
 # MAGIC
 # MAGIC ✅ **Entender** el Optimizador Catalyst  
 # MAGIC ✅ **Leer** planes de ejecución (EXPLAIN)  
@@ -25,17 +27,64 @@
 # MAGIC ---
 # MAGIC
 # MAGIC ## 📋 Pre-requisitos
-# MAGIC * ✅ Notebooks 15_01 al 15_03 completados
+# MAGIC
+# MAGIC * ✅ Notebooks 15_01 al 15_03 completados  
+# MAGIC * ✅ Familiaridad con Spark DataFrames y Delta Lake  
+# MAGIC * ⚠️ **Opcional:** Haber usado EXPLAIN en SQL (se explica en Spark)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 📚 Contenido
-# MAGIC 1. **Catalyst Optimizer** - Cómo Spark optimiza queries
-# MAGIC 2. **EXPLAIN** - Leer planes de ejecución
-# MAGIC 3. **Partitioning** - Particionar tablas por columna
-# MAGIC 4. **Caching** - Persistencia de DataFrames
-# MAGIC 5. **Data Skew** - Detección y mitigación
+# MAGIC ## 🎯 ¿Por qué este notebook?
+# MAGIC
+# MAGIC **El desafío de la lentitud inexplicable:**
+# MAGIC - La misma consulta puede tardar segundos u horas según el plan
+# MAGIC - Catalyst optimiza, pero no adivina todo
+# MAGIC - Particionar, cachear y broadcast deciden el rendimiento real
+# MAGIC
+# MAGIC **Con este notebook:**
+# MAGIC - Lees planes de ejecución con EXPLAIN
+# MAGIC - Particionas tablas por la columna correcta
+# MAGIC - Detectas y mitigas Data Skew
+# MAGIC - Optimizas joins con broadcast
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## ⚠️ Regla de Oro
+# MAGIC
+# MAGIC > **"Primero EXPLAIN, después optimizar"**
+# MAGIC > 
+# MAGIC > Al perseguir rendimiento:
+# MAGIC > * Lee el plan físico antes de tocar el código
+# MAGIC > * Particiona por la columna más filtrada (fecha, sucursal)
+# MAGIC > * Broadcast para joins con tabla pequeña
+# MAGIC >
+# MAGIC > Optimizar sin leer el plan es adivinar.
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## 📖 Contenido del notebook
+# MAGIC
+# MAGIC 1. **Catalyst Optimizer** - Cómo Spark optimiza queries  
+# MAGIC 2. **EXPLAIN** - Leer planes de ejecución  
+# MAGIC 3. **Partitioning** - Particionar tablas por columna  
+# MAGIC 4. **Caching** - Persistencia de DataFrames  
+# MAGIC 5. **Data Skew** - Detección y mitigación  
 # MAGIC 6. **Broadcast Joins** - Optimización de joins
+
+# COMMAND ----------
+
+# DBTITLE 1,💾 Datos del Proyecto
+# MAGIC %md
+# MAGIC ## 💾 Los datos del proyecto: el objeto de estudio de la optimización
+# MAGIC
+# MAGIC Cargamos el **dataset oficial de Los Andes Market** desde Unity Catalog: el mismo DataFrame que optimizaremos con EXPLAIN, particionado, caching y broadcast.
+# MAGIC
+# MAGIC ### 🔑 Qué hace la siguiente celda
+# MAGIC
+# MAGIC 1. Carga `ventas_mensuales_mendoza_h3` con `spark.table(...)` e importa `broadcast`
+# MAGIC 2. Imprime el total de registros y define `USAR_DATOS_REALES` con fallback
+# MAGIC
+# MAGIC > 💡 Este DataFrame es nuestro conejillo de indias de rendimiento: leeremos su plan de ejecución con `.explain()`, lo particionaremos por año y mediremos el efecto del cache en consultas repetidas.
 
 # COMMAND ----------
 

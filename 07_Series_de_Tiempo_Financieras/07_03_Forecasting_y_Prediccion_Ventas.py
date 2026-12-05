@@ -15,6 +15,8 @@
 # MAGIC
 # MAGIC ## 🎯 Objetivos de aprendizaje
 # MAGIC
+# MAGIC Al finalizar este notebook serás capaz de:
+# MAGIC
 # MAGIC ✅ **Entender** qué es el forecasting  
 # MAGIC ✅ **Aplicar** promedios móviles para predicción  
 # MAGIC ✅ **Usar** regresión lineal para tendencia  
@@ -25,18 +27,65 @@
 # MAGIC ---
 # MAGIC
 # MAGIC ## 📋 Pre-requisitos
-# MAGIC * ✅ Notebooks 07_01 y 07_02 completados (Resampling, IPC/CAGR)
-# MAGIC * ✅ Conocimiento de Pandas y estadística básica
+# MAGIC
+# MAGIC * ✅ Notebooks 07_01 y 07_02 completados (Resampling, IPC/CAGR)  
+# MAGIC * ✅ Conocimiento de Pandas y estadística básica  
+# MAGIC * ⚠️ **Opcional:** Conocer regresión lineal (se explica lo necesario)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 📚 Contenido
-# MAGIC 1. **Forecasting** - Conceptos y tipos
-# MAGIC 2. **Promedio móvil** - Predicción simple
-# MAGIC 3. **Regresión lineal** - Tendencia temporal
-# MAGIC 4. **Naive seasonal** - Estacionalidad simple
-# MAGIC 5. **Evaluación** - MAE, MAPE, RMSE
+# MAGIC ## 🎯 ¿Por qué este notebook?
+# MAGIC
+# MAGIC **El desafío de predecir:**
+# MAGIC - Toda empresa necesita anticipar ventas, demanda y caja
+# MAGIC - Un pronóstico con MAPE bajo orienta inventario, staffing y presupuesto
+# MAGIC - Sin métricas de evaluación, un pronóstico es solo una opinión
+# MAGIC
+# MAGIC **Con este notebook:**
+# MAGIC - Construyes líneas base con naive y promedio móvil
+# MAGIC - Aplicas regresión lineal para la tendencia temporal
+# MAGIC - Implementas naive seasonal para capturar la estacionalidad
+# MAGIC - Mides y comparas cada método con MAE, MAPE y RMSE
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## ⚠️ Regla de Oro
+# MAGIC
+# MAGIC > **"Todo pronóstico es incorrecto; la pregunta es cuánto"**
+# MAGIC > 
+# MAGIC > Al pronosticar:
+# MAGIC > * Empieza con naive y promedio móvil como línea base
+# MAGIC > * Mide MAE/MAPE antes de confiar en el modelo
+# MAGIC > * Registra el error de cada método antes de elegir
+# MAGIC >
+# MAGIC > El mejor modelo es el que menos se equivoca, no el más complejo.
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## 📖 Contenido del notebook
+# MAGIC
+# MAGIC 1. **Forecasting** - Conceptos y tipos  
+# MAGIC 2. **Promedio móvil** - Predicción simple  
+# MAGIC 3. **Regresión lineal** - Tendencia temporal  
+# MAGIC 4. **Naive seasonal** - Estacionalidad simple  
+# MAGIC 5. **Evaluación** - MAE, MAPE, RMSE  
 # MAGIC 6. **Caso integrador** - Predicción de ventas 2025
+
+# COMMAND ----------
+
+# DBTITLE 1,💾 Datos del Proyecto
+# MAGIC %md
+# MAGIC ## 💾 Los datos del proyecto: base para forecasting
+# MAGIC
+# MAGIC Cargamos el **dataset oficial de Los Andes Market** desde Unity Catalog (`pandito_ds.default.ventas_mensuales_mendoza_h3`): el historial de ventas sobre el que entrenaremos los modelos de pronóstico.
+# MAGIC
+# MAGIC ### 🔑 Qué hace la siguiente celda
+# MAGIC
+# MAGIC 1. Carga las 300 ventas mensuales (2019-2023) con `spark.table(...).toPandas()`
+# MAGIC 2. Convierte `fecha` a datetime — imprescindible para ordenar la serie y crear lags
+# MAGIC 3. Define `USAR_DATOS_REALES` con fallback a datos sintéticos
+# MAGIC
+# MAGIC > 💡 Todo forecasting necesita una **serie ordenada y completa**: la ventana de evaluación serán los últimos 12 meses, y los modelos (naive, promedio móvil, regresión, seasonal) se compararán con MAE y MAPE.
 
 # COMMAND ----------
 

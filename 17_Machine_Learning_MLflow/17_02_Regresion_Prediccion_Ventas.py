@@ -15,6 +15,8 @@
 # MAGIC
 # MAGIC ## 🎯 Objetivos de aprendizaje
 # MAGIC
+# MAGIC Al finalizar este notebook serás capaz de:
+# MAGIC
 # MAGIC ✅ **Entender** el problema de regresión  
 # MAGIC ✅ **Preparar** datos para ML (features, target, splits)  
 # MAGIC ✅ **Entrenar** LinearRegression, RandomForest, GradientBoosting  
@@ -26,19 +28,64 @@
 # MAGIC
 # MAGIC ## 📋 Pre-requisitos
 # MAGIC
-# MAGIC * ✅ Notebook 17_01 completado (MLflow y Experimentos)
-# MAGIC * ✅ Conocimiento de Pandas y estadística básica
+# MAGIC * ✅ Notebook 17_01 completado (MLflow y Experimentos)  
+# MAGIC * ✅ Conocimiento de Pandas y estadística básica  
+# MAGIC * ⚠️ **Opcional:** Conocer otros modelos de forecasting (se entrenan desde cero)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 📚 Contenido
+# MAGIC ## 🎯 ¿Por qué este notebook?
 # MAGIC
-# MAGIC 1. **Preparación de datos** - Features, target, train/test split
-# MAGIC 2. **Linear Regression** - Línea base
-# MAGIC 3. **Random Forest Regressor** - Modelo de ensemble
-# MAGIC 4. **Gradient Boosting** - Modelo avanzado
-# MAGIC 5. **Evaluación y comparación** - RMSE, MAE, R²
+# MAGIC **El desafío del pronóstico:**
+# MAGIC - "¿Cuánto venderá cada sucursal el mes que viene?" es LA pregunta del negocio
+# MAGIC - La regresión predice valores continuos: ventas, ingresos, demanda
+# MAGIC - RMSE dice cuánto se equivoca el modelo en unidades reales
+# MAGIC
+# MAGIC **Con este notebook:**
+# MAGIC - Preparas features, target y train/test split
+# MAGIC - Entrenas LinearRegression, RandomForest y GradientBoosting
+# MAGIC - Evalúas con RMSE, MAE y R²
+# MAGIC - Seleccionas el mejor modelo comparando runs en MLflow
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## ⚠️ Regla de Oro
+# MAGIC
+# MAGIC > **"Empieza por la línea base; solo agrega complejidad si gana"**
+# MAGIC > 
+# MAGIC > Al entrenar modelos:
+# MAGIC > * LinearRegression primero: todo modelo debe superarla
+# MAGIC > * RMSE en unidades reales: interpretable por el negocio
+# MAGIC > * El train/test split se define antes de mirar los datos
+# MAGIC >
+# MAGIC > Un modelo sin línea base no sabe si es bueno.
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## 📖 Contenido del notebook
+# MAGIC
+# MAGIC 1. **Preparación de datos** - Features, target, train/test split  
+# MAGIC 2. **Linear Regression** - Línea base  
+# MAGIC 3. **Random Forest Regressor** - Modelo de ensemble  
+# MAGIC 4. **Gradient Boosting** - Modelo avanzado  
+# MAGIC 5. **Evaluación y comparación** - RMSE, MAE, R²  
 # MAGIC 6. **Selección de modelo** - Mejor modelo con MLflow
+
+# COMMAND ----------
+
+# DBTITLE 1,💾 Datos del Proyecto
+# MAGIC %md
+# MAGIC ## 💾 Los datos del proyecto: features y target de la regresión
+# MAGIC
+# MAGIC Cargamos el **dataset oficial de Los Andes Market** y lo preparamos con el primer **feature engineering** del módulo: convertir la fecha en variables predictivas.
+# MAGIC
+# MAGIC ### 🔑 Qué hace la siguiente celda
+# MAGIC
+# MAGIC 1. Carga `ventas_mensuales_mendoza_h3` con `spark.table(...).toPandas()` e importa los tres modelos de regresión (LinearRegression, RandomForest, GradientBoosting)
+# MAGIC 2. Deriva las features temporales: `mes`, `anio` y `trimestre` desde `fecha`
+# MAGIC 3. Define `USAR_DATOS_REALES` con fallback a datos sintéticos
+# MAGIC
+# MAGIC > 💡 La receta ML queda servida: **features** = mes, anio, trimestre · **target** = ventas. Todo modelo del notebook intentará predecir el target con menor RMSE posible, y MLflow registrará cada intento.
 
 # COMMAND ----------
 

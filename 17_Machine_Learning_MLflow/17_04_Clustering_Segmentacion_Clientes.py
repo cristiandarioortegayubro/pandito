@@ -15,6 +15,8 @@
 # MAGIC
 # MAGIC ## 🎯 Objetivos de aprendizaje
 # MAGIC
+# MAGIC Al finalizar este notebook serás capaz de:
+# MAGIC
 # MAGIC ✅ **Entender** aprendizaje no supervisado  
 # MAGIC ✅ **Aplicar** KMeans para segmentación  
 # MAGIC ✅ **Determinar** número óptimo de clusters (Elbow, Silhouette)  
@@ -26,19 +28,66 @@
 # MAGIC
 # MAGIC ## 📋 Pre-requisitos
 # MAGIC
-# MAGIC * ✅ Notebooks 17_01 al 17_03 completados
-# MAGIC * ✅ Conocimiento de Pandas y ML básico
+# MAGIC * ✅ Notebooks 17_01 al 17_03 completados  
+# MAGIC * ✅ Conocimiento de Pandas y ML básico  
+# MAGIC * ⚠️ **Opcional:** Conocer estadística descriptiva multivariable (se usa de forma guiada)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 📚 Contenido
+# MAGIC ## 🎯 ¿Por qué este notebook?
 # MAGIC
-# MAGIC 1. **Aprendizaje no supervisado** - Concepto de clustering
-# MAGIC 2. **KMeans** - Algoritmo de segmentación
-# MAGIC 3. **Método del Codo** - Número óptimo de K
-# MAGIC 4. **Silhouette Score** - Calidad de clusters
-# MAGIC 5. **Perfiles de segmentos** - Interpretación de negocio
+# MAGIC **El desafío de los grupos ocultos:**
+# MAGIC - Nadie te dice cuántos segmentos de clientes existen
+# MAGIC - El clustering los descubre directamente en los datos
+# MAGIC - El perfil de cada segmento se convierte en estrategia de negocio
+# MAGIC
+# MAGIC **Con este notebook:**
+# MAGIC - Aplicas KMeans para segmentar clientes
+# MAGIC - Eliges K con el método del Codo y Silhouette
+# MAGIC - Interpretas el perfil de cada segmento
+# MAGIC - Visualizas los clusters en scatter plots
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## ⚠️ Regla de Oro
+# MAGIC
+# MAGIC > **"El cluster es tan bueno como su interpretación"**
+# MAGIC > 
+# MAGIC > Al segmentar:
+# MAGIC > * Escala las variables antes de KMeans
+# MAGIC > * Elbow y Silhouette eligen K; el negocio lo confirma
+# MAGIC > * Un segmento sin perfil de negocio es un número, no una estrategia
+# MAGIC >
+# MAGIC > KMeans asume grupos esféricos: escala primero.
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## 📖 Contenido del notebook
+# MAGIC
+# MAGIC 1. **Aprendizaje no supervisado** - Concepto de clustering  
+# MAGIC 2. **KMeans** - Algoritmo de segmentación  
+# MAGIC 3. **Método del Codo** - Número óptimo de K  
+# MAGIC 4. **Silhouette Score** - Calidad de clusters  
+# MAGIC 5. **Perfiles de segmentos** - Interpretación de negocio  
 # MAGIC 6. **Visualización** - Scatter plots de clusters
+
+# COMMAND ----------
+
+# DBTITLE 1,💾 Datos del Proyecto
+# MAGIC %md
+# MAGIC ## 💾 Los datos del proyecto: tres segmentos ocultos de clientes
+# MAGIC
+# MAGIC El clustering es **no supervisado**: no hay etiquetas. Esta celda genera un dataset de clientes con **grupos naturales ocultos** — el reto será descubrirlos sin conocerlos de antemano.
+# MAGIC
+# MAGIC ### 🔑 Qué hace la siguiente celda
+# MAGIC
+# MAGIC 1. Genera 500 clientes sintéticos inspirados en Los Andes Market, mezclando tres segmentos con perfiles distintos:
+# MAGIC    * **A — premium:** alta frecuencia, ticket alto, antigüedad larga, pocos reclamos
+# MAGIC    * **B — regular:** frecuencia media, ticket medio, reclamos ocasionales
+# MAGIC    * **C — ocasional:** baja frecuencia, ticket bajo, cliente nuevo, más reclamos
+# MAGIC 2. Imprime estadísticas descriptivas del dataset completo (sin revelar los segmentos)
+# MAGIC
+# MAGIC > 💡 La clave del ejercicio: la celda *sí* conoce los segmentos, pero el algoritmo KMeans no los usará. Si KMeans descubre exactamente estos 3 grupos, validamos el método.
 
 # COMMAND ----------
 

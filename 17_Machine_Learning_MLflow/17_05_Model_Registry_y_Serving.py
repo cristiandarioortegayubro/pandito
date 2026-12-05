@@ -15,6 +15,8 @@
 # MAGIC
 # MAGIC ## 🎯 Objetivos de aprendizaje
 # MAGIC
+# MAGIC Al finalizar este notebook serás capaz de:
+# MAGIC
 # MAGIC ✅ **Entender** el Model Registry de MLflow  
 # MAGIC ✅ **Registrar** modelos en Unity Catalog  
 # MAGIC ✅ **Versionar** modelos (staging, production, archived)  
@@ -26,19 +28,64 @@
 # MAGIC
 # MAGIC ## 📋 Pre-requisitos
 # MAGIC
-# MAGIC * ✅ Notebooks 17_01 al 17_04 completados
-# MAGIC * ✅ Modelos entrenados en experimentos previos
+# MAGIC * ✅ Notebooks 17_01 al 17_04 completados  
+# MAGIC * ✅ Modelos entrenados en experimentos previos  
+# MAGIC * ⚠️ **Opcional:** Conocer Docker o APIs REST (se explica el concepto de serving)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 📚 Contenido
+# MAGIC ## 🎯 ¿Por qué este notebook?
 # MAGIC
-# MAGIC 1. **Model Registry** - Centralización de modelos
-# MAGIC 2. **Registro de modelos** - create_registered_model, log_model
-# MAGIC 3. **Versiones y stages** - Staging, Production, Archived
-# MAGIC 4. **Cargar modelos** - mlflow.pyfunc.load_model
-# MAGIC 5. **Batch scoring** - Inferencia sobre nuevos datos
+# MAGIC **El desafío de producción:**
+# MAGIC - Un modelo en un notebook no predice nada por sí solo
+# MAGIC - El Model Registry lo versiona y gobierna su ciclo de vida
+# MAGIC - El batch scoring aplica el modelo a nuevos datos sin reentrenar
+# MAGIC
+# MAGIC **Con este notebook:**
+# MAGIC - Registras modelos en Unity Catalog
+# MAGIC - Gestionas stages: Staging, Production, Archived
+# MAGIC - Cargas modelos registrados con mlflow.pyfunc.load_model
+# MAGIC - Ejecutas scoring batch sobre nuevos datos
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## ⚠️ Regla de Oro
+# MAGIC
+# MAGIC > **"El notebook entrena; el Registry produce"**
+# MAGIC > 
+# MAGIC > Al pasar a producción:
+# MAGIC > * Registra cada modelo candidato con log_model
+# MAGIC > * Solo pasa a Production el ganador del experimento
+# MAGIC > * Batch scoring antes que real-time: cubre el 80% de los casos
+# MAGIC >
+# MAGIC > Un modelo sin versionar es un script, no un activo.
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## 📖 Contenido del notebook
+# MAGIC
+# MAGIC 1. **Model Registry** - Centralización de modelos  
+# MAGIC 2. **Registro de modelos** - create_registered_model, log_model  
+# MAGIC 3. **Versiones y stages** - Staging, Production, Archived  
+# MAGIC 4. **Cargar modelos** - mlflow.pyfunc.load_model  
+# MAGIC 5. **Batch scoring** - Inferencia sobre nuevos datos  
 # MAGIC 6. **Pipeline ML completo** - De entrenamiento a producción
+
+# COMMAND ----------
+
+# DBTITLE 1,💾 Datos del Proyecto
+# MAGIC %md
+# MAGIC ## 💾 Los datos del proyecto: la base del modelo que registraremos
+# MAGIC
+# MAGIC Cargamos el **dataset oficial de Los Andes Market** con las features listas: sobre él entrenaremos el modelo que luego **registraremos en el Model Registry** de Unity Catalog.
+# MAGIC
+# MAGIC ### 🔑 Qué hace la siguiente celda
+# MAGIC
+# MAGIC 1. Carga `ventas_mensuales_mendoza_h3` con `spark.table(...).toPandas()` y deriva las features `mes`, `anio`, `trimestre`
+# MAGIC 2. Define el contrato del modelo: **features** = mes, anio, trimestre · **target** = ventas
+# MAGIC 3. Si la tabla no está disponible, recurre a datos sintéticos con la misma estructura
+# MAGIC
+# MAGIC > 💡 Aquí el dato es un medio, no el fin: lo importante es el recorrido completo **entrenar → registrar → versionar → cargar para inferencia** que haremos con este modelo.
 
 # COMMAND ----------
 
@@ -65,7 +112,8 @@ try:
     df['mes'] = df['fecha'].dt.month
     df['anio'] = df['fecha'].dt.year
     df['trimestre'] = df['fecha'].dt.quarter
-    print(f"✅ Datos cargados: {len(df)} registros")except Exception as e:
+    print(f"✅ Datos cargados: {len(df)} registros")
+except Exception as e:
     print(f"⚠️  No se pudo cargar: {e}")
     np.random.seed(42)
     df = pd.DataFrame({

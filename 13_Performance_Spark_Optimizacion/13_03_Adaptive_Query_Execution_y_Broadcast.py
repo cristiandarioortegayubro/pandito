@@ -27,28 +27,25 @@
 # MAGIC
 # MAGIC ## 📋 Pre-requisitos
 # MAGIC
-# MAGIC * ✅ Notebooks 13_01 y 13_02 completados
-# MAGIC * ✅ Entender joins distribuidos y shuffle
-# MAGIC * ✅ Conocimiento de Data Skew y salting
+# MAGIC * ✅ Notebooks 13_01 y 13_02 completados  
+# MAGIC * ✅ Entender joins distribuidos y shuffle  
+# MAGIC * ✅ Conocimiento de Data Skew y salting  
+# MAGIC * ⚠️ **Opcional:** Conocer el EXPLAIN de bases de datos (se explica en Spark)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 📚 Contenido
+# MAGIC ## 🎯 ¿Por qué este notebook?
 # MAGIC
-# MAGIC 1. Adaptive Query Execution (AQE) — Spark que se optimiza solo
-# MAGIC 2. Broadcast Joins — eliminar shuffle en joins
-# MAGIC 3. Configuración de AQE y auto-broadcast
-# MAGIC 4. Diagnóstico con EXPLAIN y Spark UI
-# MAGIC 5. Pipeline optimizado integrador
+# MAGIC **El desafío de la optimización automática:**
+# MAGIC - AQE ajusta el plan de ejecución DURANTE la ejecución, no solo antes
+# MAGIC - Broadcast envía la tabla pequeña a todos los executors sin shuffle
+# MAGIC - Juntos logran joins 10-100x más rápidos sin código manual
 # MAGIC
-# MAGIC ---
-# MAGIC
-# MAGIC ## 💡 Por qué importa
-# MAGIC
-# MAGIC **AQE** = Spark ajusta el plan de ejecución DURANTE la ejecución, no solo antes.  
-# MAGIC **Broadcast** = envía la tabla pequeña a todos los executors, sin shuffle.  
-# MAGIC
-# MAGIC Juntos: joins 10-100x más rápidos sin código manual.
+# MAGIC **Con este notebook:**
+# MAGIC - Habilitas AQE en 2 líneas de configuración
+# MAGIC - Aplicas broadcast para eliminar el shuffle del join
+# MAGIC - Verificas con EXPLAIN: BroadcastHashJoin vs SortMergeJoin
+# MAGIC - Integras todas las técnicas del módulo en un pipeline
 # MAGIC
 # MAGIC ---
 # MAGIC
@@ -56,8 +53,38 @@
 # MAGIC
 # MAGIC > **"AQE + Broadcast = el 80% de la optimización con 2 líneas de config"**
 # MAGIC > 
-# MAGIC > Antes de optimizar manualmente, habilita AQE y usa broadcast.  
-# MAGIC > Solo si no es suficiente, aplica salting y cache manualmente.
+# MAGIC > Al optimizar:
+# MAGIC > * Habilita AQE antes de optimizar manualmente
+# MAGIC > * broadcast(df) elimina el shuffle del join con tabla pequeña
+# MAGIC > * Solo si no alcanza, aplica salting y cache a mano
+# MAGIC >
+# MAGIC > EXPLAIN confirma: BroadcastHashJoin es la meta.
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## 📖 Contenido del notebook
+# MAGIC
+# MAGIC 1. **Adaptive Query Execution (AQE)** - Spark que se optimiza solo  
+# MAGIC 2. **Broadcast Joins** - Eliminar shuffle en joins  
+# MAGIC 3. **Configuración de AQE y auto-broadcast** - Las 2 líneas  
+# MAGIC 4. **Diagnóstico con EXPLAIN y Spark UI** - Verificar lo óptimo  
+# MAGIC 5. **Pipeline optimizado integrador** - Todas las técnicas juntas
+
+# COMMAND ----------
+
+# DBTITLE 1,💾 Datos del Proyecto
+# MAGIC %md
+# MAGIC ## 💾 Los datos del proyecto: grande + pequeña, otra vez
+# MAGIC
+# MAGIC Preparamos el **escenario de optimización** a partir del dataset oficial: la tabla grande de ventas y una tabla pequeña de sucursales, candidata a broadcast.
+# MAGIC
+# MAGIC ### 🔑 Qué hace la siguiente celda
+# MAGIC
+# MAGIC 1. Carga `ventas_mensuales_mendoza_h3` como `df_ventas` (tabla grande) con `spark.table(...)`
+# MAGIC 2. Deriva `df_sucursales`: catálogo de sucursales construido con `select(...).dropDuplicates()` (tabla pequeña, ~decenas de filas)
+# MAGIC 3. Imprime los registros de ambas — la asimetría que justifica `broadcast()`
+# MAGIC
+# MAGIC > 💡 Es el mismo patrón del notebook 12_03, ahora con lupa de performance: compararemos Sort-Merge Join contra Broadcast Join y veremos cómo AQE optimiza el plan durante la ejecución.
 
 # COMMAND ----------
 
@@ -385,108 +412,43 @@ print("\n" + "="*70)
 
 # DBTITLE 1,🎓 Conclusiones
 # MAGIC %md
-# MAGIC ## 🎓 Conclusiones del Notebook 13_03
+# MAGIC ## 🎓 Conclusiones
 # MAGIC
 # MAGIC ### ✅ Lo que aprendiste
 # MAGIC
-# MAGIC 1. **Adaptive Query Execution (AQE):**
-# MAGIC    ```python
-# MAGIC    spark.conf.set("spark.sql.adaptive.enabled", "true")
-# MAGIC    spark.conf.set("spark.sql.adaptive.skewJoin.enabled", "true")
-# MAGIC    spark.conf.set("spark.sql.adaptive.coalescePartitions.enabled", "true")
-# MAGIC    # Spark se optimiza solo: skew, coalesce, partition pruning, auto-broadcast
-# MAGIC    ```
-# MAGIC
-# MAGIC 2. **Broadcast Joins:**
-# MAGIC    ```python
-# MAGIC    from pyspark.sql.functions import broadcast
-# MAGIC    # Tabla grande + tabla pequeña → sin shuffle, 10-100x más rápido
-# MAGIC df_result = df_grande.join(broadcast(df_pequeno), on="clave")
-# MAGIC    ```
-# MAGIC
-# MAGIC 3. **Auto-Broadcast Threshold:**
-# MAGIC    ```python
-# MAGIC    # Tablas < 10 MB se auto-broadcastean sin código manual
-# MAGIC    spark.conf.set("spark.sql.autoBroadcastJoinThreshold", "10m")
-# MAGIC    # Deshabilitar: set to -1 (fuerza Sort-Merge)
-# MAGIC    ```
-# MAGIC
-# MAGIC 4. **Diagnóstico con EXPLAIN:**
-# MAGIC    ```python
-# MAGIC    df.explain()
-# MAGIC    # BroadcastHashJoin = broadcast funcionando (óptimo)
-# MAGIC    # SortMergeJoin = shuffle (no broadcast, más lento)
-# MAGIC    # Exchange = shuffle entre particiones (costoso)
-# MAGIC    ```
-# MAGIC
-# MAGIC 5. **Pipeline optimizado integrador:**
-# MAGIC    - AQE habilitado + auto-broadcast + filter early + broadcast join
-# MAGIC    - Filtrar antes de join reduce datos a shufflear
-# MAGIC    - Combinar todas las técnicas del módulo en un solo flujo
+# MAGIC 1. **Adaptive Query Execution (AQE)** (Spark optimiza el plan durante la ejecución)
+# MAGIC 2. **Broadcast joins** (tabla pequeña a todos los executors, sin shuffle)
+# MAGIC 3. **Auto-broadcast threshold** (tablas < 10 MB sin código manual)
+# MAGIC 4. **Diagnóstico con EXPLAIN** (BroadcastHashJoin vs SortMergeJoin vs Exchange)
+# MAGIC 5. **Configuración de AQE en producción** (skewJoin, coalescePartitions)
+# MAGIC 6. **Pipeline optimizado integrador** (filter early + broadcast + cache)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ### 🛠️ Guía rápida de optimización
+# MAGIC ## 🎉 ¡Felicitaciones! Completaste el módulo 13
 # MAGIC
-# MAGIC **Caso 1: Habilitar AQE (siempre en producción)**
-# MAGIC ```python
-# MAGIC spark.conf.set("spark.sql.adaptive.enabled", "true")
-# MAGIC spark.conf.set("spark.sql.adaptive.skewJoin.enabled", "true")
-# MAGIC spark.conf.set("spark.sql.adaptive.coalescePartitions.enabled", "true")
-# MAGIC ```
+# MAGIC Ya dominas:
 # MAGIC
-# MAGIC **Caso 2: Broadcast join explícito**
-# MAGIC ```python
-# MAGIC df_result = df_grande.join(broadcast(df_pequeno), on="clave", how="inner")
-# MAGIC # Sin shuffle, tabla pequeña copiada a todos los executors
-# MAGIC ```
-# MAGIC
-# MAGIC **Caso 3: Verificar si broadcast está funcionando**
-# MAGIC ```python
-# MAGIC df.explain()
-# MAGIC # Buscar "BroadcastHashJoin" → funciona
-# MAGIC # Buscar "SortMergeJoin" → no broadcast, revisar tamaño de tabla
-# MAGIC ```
-# MAGIC
-# MAGIC **Caso 4: Pipeline optimizado completo**
-# MAGIC ```python
-# MAGIC df = (df_raw
-# MAGIC     .filter(col("ventas") > 50000)           # filter early
-# MAGIC     .join(broadcast(df_dim), "clave")         # broadcast join
-# MAGIC     .groupBy("zona").agg(sum("ventas"))      # agregación
-# MAGIC     .cache())                                # cachear resultado
-# MAGIC df.count()  # materializar
-# MAGIC df.show()
-# MAGIC df.unpersist()  # liberar
-# MAGIC ```
-# MAGIC
-# MAGIC **Caso 5: Deshabilitar auto-broadcast para debug**
-# MAGIC ```python
-# MAGIC spark.conf.set("spark.sql.autoBroadcastJoinThreshold", "-1")
-# MAGIC # Fuerza Sort-Merge en todos los joins (para comparar performance)
-# MAGIC ```
+# MAGIC ✅ Cachear DataFrames con cache/persist y StorageLevel.   
+# MAGIC ✅ Detectar y mitigar Data Skew con salting.   
+# MAGIC ✅ Elegir entre repartition, coalesce y salting.   
+# MAGIC ✅ Habilitar AQE para optimización automática.   
+# MAGIC ✅ Diagnosticar performance con EXPLAIN y Spark UI.   
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ### 🏆 Resumen del Módulo 13
+# MAGIC ## 💪 Reto final del módulo 13
 # MAGIC
-# MAGIC **Aprendiste:**
+# MAGIC **Proyecto integrador:**
 # MAGIC
-# MAGIC 1. **13_01 - Caching, Persist y Memory Management:** cache/persist, StorageLevel, unpersist, cuándo cachear
-# MAGIC 2. **13_02 - Data Skew y Salting:** detección de skew, salting, repartition vs coalesce, AQE skew
-# MAGIC 3. **13_03 - Adaptive Query Execution y Broadcast:** AQE, broadcast joins, auto-broadcast, EXPLAIN, pipeline integrador
-# MAGIC
-# MAGIC **Habilidades adquiridas:**
-# MAGIC * ✅ Cachear DataFrames estratégicamente con cache/persist
-# MAGIC * ✅ Detectar y mitigar Data Skew con salting
-# MAGIC * ✅ Habilitar AQE para optimización automática
-# MAGIC * ✅ Aplicar Broadcast Joins para eliminar shuffle
-# MAGIC * ✅ Diagnosticar performance con EXPLAIN y Spark UI
-# MAGIC * ✅ Construir pipelines Spark optimizados de extremo a extremo
+# MAGIC ✅ Toma un pipeline lento de Los Andes Market y mide su tiempo base.   
+# MAGIC ✅ Habilita AQE y añade broadcast al join con la dimensión pequeña.   
+# MAGIC ✅ Detecta skew con Spark UI y aplica salting a la clave dominante.   
+# MAGIC ✅ Cachea el resultado intermedio y compara el antes y después.   
 # MAGIC
 # MAGIC ---
+# MAGIC
 # MAGIC
 # MAGIC <div style="background: linear-gradient(90deg, #2563eb 0%, #60a5fa 100%); padding: 20px; border-radius: 10px; color: white; text-align: center;">
 # MAGIC   <h3>🚀 ¡Módulo 13 Completado!</h3>
-# MAGIC   <p><i>"Dominas Performance Spark: caching, skew, AQE y broadcast. Ahora tus pipelines son 10x más rápidos con 2 líneas de configuración."</i></p>
 # MAGIC </div>

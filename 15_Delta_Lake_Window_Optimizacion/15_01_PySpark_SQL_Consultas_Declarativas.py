@@ -15,6 +15,8 @@
 # MAGIC
 # MAGIC ## 🎯 Objetivos de aprendizaje
 # MAGIC
+# MAGIC Al finalizar este notebook serás capaz de:
+# MAGIC
 # MAGIC ✅ **Ejecutar** consultas SQL distribuidas con spark.sql()  
 # MAGIC ✅ **Comparar** Spark SQL vs DataFrame API  
 # MAGIC ✅ **Crear** tablas temporales y vistas en Spark  
@@ -25,19 +27,64 @@
 # MAGIC
 # MAGIC ## 📋 Pre-requisitos
 # MAGIC
-# MAGIC * ✅ Módulos 12-14 completados (PySpark Core, Transformación, SQL Editor)
-# MAGIC * ✅ Conocimiento de SQL tradicional
-# MAGIC * ✅ Familiaridad con Spark DataFrames
+# MAGIC * ✅ Módulos 12-14 completados (PySpark Core, Transformación, SQL Editor)  
+# MAGIC * ✅ Conocimiento de SQL tradicional  
+# MAGIC * ✅ Familiaridad con Spark DataFrames  
+# MAGIC * ⚠️ **Opcional:** Conocer ANSI SQL estándar (se hacen los paralelos)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 📚 Contenido
+# MAGIC ## 🎯 ¿Por qué este notebook?
 # MAGIC
-# MAGIC 1. **PySpark SQL** - spark.sql() y consultas declarativas
-# MAGIC 2. **Tablas temporales** - createOrReplaceTempView
-# MAGIC 3. **Spark SQL vs DataFrame API** - Cuándo usar cada uno
-# MAGIC 4. **Consultas complejas** - Subconsultas, CTEs en Spark
+# MAGIC **El desafío de los dos dialectos:**
+# MAGIC - SQL y DataFrame API describen exactamente lo mismo
+# MAGIC - Los equipos de datos hablan SQL; los ingenieros, PySpark
+# MAGIC - spark.sql() unifica ambos sobre el mismo motor Catalyst
+# MAGIC
+# MAGIC **Con este notebook:**
+# MAGIC - Ejecutas SQL distribuido con spark.sql()
+# MAGIC - Expones DataFrames como vistas con createOrReplaceTempView
+# MAGIC - Escribes subconsultas y CTEs en Spark
+# MAGIC - Eliges entre SQL y DataFrame API según el contexto
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## ⚠️ Regla de Oro
+# MAGIC
+# MAGIC > **"spark.sql() y DataFrame API comparten el mismo Catalyst"**
+# MAGIC > 
+# MAGIC > Al elegir la sintaxis:
+# MAGIC > * createOrReplaceTempView expone el DataFrame como tabla SQL
+# MAGIC > * CTEs y subconsultas funcionan igual que en ANSI SQL
+# MAGIC > * Lo que Catalyst optimiza es el plan, no la sintaxis
+# MAGIC >
+# MAGIC > Escribe SQL si el equipo lee SQL; DataFrame si es código.
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## 📖 Contenido del notebook
+# MAGIC
+# MAGIC 1. **PySpark SQL** - spark.sql() y consultas declarativas  
+# MAGIC 2. **Tablas temporales** - createOrReplaceTempView  
+# MAGIC 3. **Spark SQL vs DataFrame API** - Cuándo usar cada uno  
+# MAGIC 4. **Consultas complejas** - Subconsultas y CTEs en Spark  
 # MAGIC 5. **Caso integrador** - Análisis de ventas distribuido
+
+# COMMAND ----------
+
+# DBTITLE 1,💾 Datos del Proyecto
+# MAGIC %md
+# MAGIC ## 💾 Los datos del proyecto: de DataFrame a tabla SQL
+# MAGIC
+# MAGIC Cargamos el **dataset oficial de Los Andes Market** desde Unity Catalog y lo registramos como **vista temporal**, el puente que conecta la DataFrame API con el mundo SQL.
+# MAGIC
+# MAGIC ### 🔑 Qué hace la siguiente celda
+# MAGIC
+# MAGIC 1. Carga `ventas_mensuales_mendoza_h3` con `spark.table(...)` como Spark DataFrame
+# MAGIC 2. Lo registra como vista temporal con `createOrReplaceTempView("ventas")` — a partir de aquí podemos consultarlo con `spark.sql()`
+# MAGIC 3. Imprime registros y columnas disponibles, y define `USAR_DATOS_REALES` con fallback
+# MAGIC
+# MAGIC > 💡 Esa vista `ventas` es la puerta de entrada del notebook: todas las consultas SQL del módulo (agregaciones, subconsultas, CTEs) se ejecutarán sobre ella con el mismo motor Catalyst de la DataFrame API.
 
 # COMMAND ----------
 

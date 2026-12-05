@@ -15,6 +15,8 @@
 # MAGIC
 # MAGIC ## 🎯 Objetivos de aprendizaje
 # MAGIC
+# MAGIC Al finalizar este notebook serás capaz de:
+# MAGIC
 # MAGIC ✅ **Desarrollar** un proyecto completo de auditoría  
 # MAGIC ✅ **Aplicar** técnicas de conciliación automatizada  
 # MAGIC ✅ **Detectar** inconsistencias y anomalías  
@@ -24,17 +26,64 @@
 # MAGIC ---
 # MAGIC
 # MAGIC ## 📋 Pre-requisitos
-# MAGIC * ✅ Todos los módulos 01-17 completados
+# MAGIC
+# MAGIC * ✅ Todos los módulos 01-17 completados  
+# MAGIC * ⚠️ **Opcional:** Experiencia en auditoría o finanzas (se presenta el caso completo)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 📚 Contenido
-# MAGIC 1. Caso de Negocio: Auditoría de Ventas
-# MAGIC 2. Carga y Validación de Datos
-# MAGIC 3. Conciliación de Registros
-# MAGIC 4. Detección de Anomalías (Z-score, IQR)
-# MAGIC 5. Ley de Benford para Fraude
-# MAGIC 6. Reporte de Hallazgos con Dashboards
+# MAGIC ## 🎯 ¿Por qué este notebook?
+# MAGIC
+# MAGIC **El desafío del 100%:**
+# MAGIC - La auditoría manual revisa una muestra; el pipeline revisa TODOS los registros
+# MAGIC - Z-score, IQR y la Ley de Benford detectan lo que el ojo no ve
+# MAGIC - El caso real: auditar las ventas de Los Andes Market de punta a punta
+# MAGIC
+# MAGIC **Con este notebook:**
+# MAGIC - Desarrollas una auditoría end-to-end
+# MAGIC - Concilias libro vs extracto automáticamente
+# MAGIC - Detectas anomalías con estadística
+# MAGIC - Generas el reporte de hallazgos para dirección
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## ⚠️ Regla de Oro
+# MAGIC
+# MAGIC > **"Audita todo, investiga lo que se sale de la norma"**
+# MAGIC > 
+# MAGIC > Al auditar:
+# MAGIC > * Z-score mide desviaciones; IQR es robusto a extremos
+# MAGIC > * La Ley de Benford revela dígitos inventados
+# MAGIC > * Cada hallazgo necesita severidad y responsable
+# MAGIC >
+# MAGIC > Un hallazgo sin reporte no es auditoría.
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## 📖 Contenido del notebook
+# MAGIC
+# MAGIC 1. **Caso de negocio** - Auditoría de ventas  
+# MAGIC 2. **Carga y validación** - Datos y completitud  
+# MAGIC 3. **Conciliación de registros** - Libro vs extracto  
+# MAGIC 4. **Detección de anomalías** - Z-score e IQR  
+# MAGIC 5. **Ley de Benford** - Huella del fraude  
+# MAGIC 6. **Reporte de hallazgos** - Dashboard ejecutivo
+
+# COMMAND ----------
+
+# DBTITLE 1,💾 Datos del Proyecto
+# MAGIC %md
+# MAGIC ## 💾 Los datos del proyecto: la población a auditar
+# MAGIC
+# MAGIC Arranca el primer **proyecto integrador del curso**: cargamos el **dataset oficial de Los Andes Market** como población completa de una auditoría automatizada.
+# MAGIC
+# MAGIC ### 🔑 Qué hace la siguiente celda
+# MAGIC
+# MAGIC 1. Carga `ventas_mensuales_mendoza_h3` con `spark.table(...).toPandas()` e importa `scipy` para el análisis estadístico
+# MAGIC 2. Imprime la magnitud de la población: registros, sucursales y ventas totales — el alcance del 100% de cobertura
+# MAGIC 3. Define `USAR_DATOS_REALES` con fallback
+# MAGIC
+# MAGIC > 💡 Todo lo aprendido en 17 módulos (Pandas, SQL, PySpark, estadística, MLflow) converge aquí: cada registro de esta tabla será revisado por Z-score, IQR y la Ley de Benford.
 
 # COMMAND ----------
 

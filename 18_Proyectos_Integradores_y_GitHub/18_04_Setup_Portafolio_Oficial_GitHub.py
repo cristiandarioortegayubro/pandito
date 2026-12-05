@@ -15,6 +15,8 @@
 # MAGIC
 # MAGIC ## 🎯 Objetivos de aprendizaje
 # MAGIC
+# MAGIC Al finalizar este notebook serás capaz de:
+# MAGIC
 # MAGIC ✅ **Crear** repositorio profesional en GitHub  
 # MAGIC ✅ **Documentar** proyectos con README efectivos  
 # MAGIC ✅ **Organizar** portafolio de Data Science  
@@ -24,18 +26,65 @@
 # MAGIC ---
 # MAGIC
 # MAGIC ## 📋 Pre-requisitos
-# MAGIC * ✅ Todos los módulos 01-17 completados
-# MAGIC * ✅ Cuenta de GitHub creada
+# MAGIC
+# MAGIC * ✅ Todos los módulos 01-17 completados  
+# MAGIC * ✅ Cuenta de GitHub creada  
+# MAGIC * ⚠️ **Opcional:** Conocer Markdown (se explica el formato)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 📚 Contenido
-# MAGIC 1. Estructura de Portfolio
-# MAGIC 2. README Profesional
-# MAGIC 3. Documentación de Proyectos
-# MAGIC 4. GitHub Pages
-# MAGIC 5. Próximos Pasos
-# MAGIC 6. 🎓 ¡FELICITACIONES! Completaste el curso
+# MAGIC ## 🎯 ¿Por qué este notebook?
+# MAGIC
+# MAGIC **El desafío de la visibilidad:**
+# MAGIC - Nadie ve tus notebooks dentro de Databricks
+# MAGIC - El portafolio convierte 18 módulos en evidencia profesional
+# MAGIC - GitHub es el CV vivo del profesional de datos
+# MAGIC
+# MAGIC **Con este notebook:**
+# MAGIC - Estructuras el repositorio portafolio
+# MAGIC - Escribes READMEs profesionales
+# MAGIC - Publicas los 3 proyectos integradores
+# MAGIC - Activas GitHub Pages y compartes en LinkedIn
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## ⚠️ Regla de Oro
+# MAGIC
+# MAGIC > **"El README es la portada: si no engancha, no abren el proyecto"**
+# MAGIC > 
+# MAGIC > Al documentar proyectos:
+# MAGIC > * Cada proyecto: problema, tecnologías y resultados con números
+# MAGIC > * Screenshots de dashboards: evidencia visual inmediata
+# MAGIC > * GitHub Pages: una URL única para compartir
+# MAGIC >
+# MAGIC > Un portafolio sin resultados medibles es una lista de tecnologías.
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## 📖 Contenido del notebook
+# MAGIC
+# MAGIC 1. **Estructura de portfolio** - Repositorio profesional  
+# MAGIC 2. **README profesional** - Presentación que consigue entrevistas  
+# MAGIC 3. **Documentación de proyectos** - Los 3 casos integradores  
+# MAGIC 4. **GitHub Pages** - Publicación del portfolio  
+# MAGIC 5. **Próximos pasos** - Ruta de aprendizaje continua  
+# MAGIC 6. **¡Felicitaciones!** - Curso completado
+
+# COMMAND ----------
+
+# DBTITLE 1,✅ Entorno del Proyecto
+# MAGIC %md
+# MAGIC ## ✅ Entorno del proyecto: cierre del curso
+# MAGIC
+# MAGIC Este notebook no carga datos de negocio: es la **última parada del libro**, donde preparamos el portafolio profesional en GitHub. La celda siguiente verifica el entorno y resume todo lo completado.
+# MAGIC
+# MAGIC ### 🔑 Qué hace la siguiente celda
+# MAGIC
+# MAGIC 1. Verifica que el entorno responde: versión de Pandas y disponibilidad de PySpark
+# MAGIC 2. Imprime el **resumen del curso completado**: 18 módulos, ~65 notebooks, 3 proyectos integradores (Auditoría, Cash Flow, Geoespacial) y las tecnologías dominadas
+# MAGIC 3. Registra la fecha de finalización
+# MAGIC
+# MAGIC > 💡 Usa este resumen como inventario al momento de armar el repositorio portafolio: cada ítem listado es material publicable.
 
 # COMMAND ----------
 
@@ -164,179 +213,47 @@ print("\n" + "="*70)
 
 # DBTITLE 1,🎓 Conclusiones
 # MAGIC %md
-# MAGIC ## 🎓 Conclusiones del Notebook 18_04
+# MAGIC ## 🎓 Conclusiones
 # MAGIC
 # MAGIC ### ✅ Lo que aprendiste
 # MAGIC
-# MAGIC 1. **Estructura de portfolio profesional:**
-# MAGIC    ```markdown
-# MAGIC    tu-usuario.github.io/
-# MAGIC    ├── README.md              # Presentacion profesional
-# MAGIC    ├── projects/
-# MAGIC    │   ├── 01-auditoria/      # Proyecto de Auditoria
-# MAGIC    │   ├── 02-cashflow/       # Analisis Financiero
-# MAGIC    │   └── 03-geoespacial/    # Big Data Geoespacial
-# MAGIC    ├── skills/               # Tecnologias dominadas
-# MAGIC    └── contact/               # Informacion de contacto
-# MAGIC    ```
-# MAGIC
-# MAGIC 2. **README profesional:**
-# MAGIC    ```markdown
-# MAGIC    # Tu Nombre - Data Scientist
-# MAGIC    
-# MAGIC    ## Sobre mi
-# MAGIC    Analista de datos especializado en Python, SQL y PySpark...
-# MAGIC    
-# MAGIC    ## Skills
-# MAGIC    Python | Pandas | PySpark | SQL | MLflow | Plotly | GeoPandas | H3
-# MAGIC    
-# MAGIC    ## Proyectos Destacados
-# MAGIC    - [Auditoria Automatizada](link) - Deteccion de anomalias con Z-score e IQR
-# MAGIC    - [Cash Flow Analysis](link) - Modelo financiero end-to-end con escenarios
-# MAGIC    - [Geoespacial Big Data](link) - Optimizacion de sucursales con H3 y PySpark
-# MAGIC    ```
-# MAGIC
-# MAGIC 3. **Publicacion desde Databricks a GitHub:**
-# MAGIC    ```python
-# MAGIC    # Flujo: Databricks Git Folder > Commit > Push > GitHub Pages
-# MAGIC    # 1. Clonar repo en Databricks via Git
-# MAGIC    # 2. Copiar notebooks de proyectos (18_01, 18_02, 18_03)
-# MAGIC    # 3. Crear README.md profesional
-# MAGIC    # 4. Commit y Push desde Databricks
-# MAGIC    # 5. Activar GitHub Pages (Settings > Pages)
-# MAGIC    # 6. Compartir URL en LinkedIn
-# MAGIC    ```
-# MAGIC
-# MAGIC 4. **Proyectos portfolio-ready:**
-# MAGIC    - **Auditoria:** Pandas, NumPy, SciPy, Z-score, IQR, Ley de Benford
-# MAGIC    - **Cash Flow:** Pandas, Plotly, ratios financieros, escenarios
-# MAGIC    - **Geoespacial:** PySpark, GeoPandas, H3, optimizacion de sucursales
-# MAGIC
-# MAGIC 5. **Checklist de publicacion:**
-# MAGIC    - Repositorio creado en GitHub
-# MAGIC    - README con bio, skills y proyectos
-# MAGIC    - Screenshots de dashboards incluidos
-# MAGIC    - GitHub Pages activado
-# MAGIC    - URL compartida en LinkedIn
+# MAGIC 1. **Estructura de portfolio** (proyectos, skills y contacto en un solo repo)
+# MAGIC 2. **README profesional** (bio, skills y proyectos con resultados medibles)
+# MAGIC 3. **README por proyecto** (problema, tecnologías, resultados, cómo ejecutar)
+# MAGIC 4. **Publicación Databricks → GitHub** (Git folder, commit, push, Pages)
+# MAGIC 5. **GitHub Pages** (portfolio vivo en una única URL)
+# MAGIC 6. **Checklist de publicación** (repo, README, screenshots, Pages, LinkedIn)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ### 🛠️ Guía rápida de Portfolio GitHub
+# MAGIC ## 🎉 ¡Felicitaciones! Completaste el módulo 18 — y todo el curso
 # MAGIC
-# MAGIC **Caso 1: Estructurar el repositorio**
-# MAGIC ```bash
-# MAGIC # Crear repo: tu-usuario.github.io
-# MAGIC # Clonar en Databricks via Git folder
-# MAGIC mkdir -p projects/01-auditoria/images
-# MAGIC mkdir -p projects/02-cashflow/images
-# MAGIC mkdir -p projects/03-geoespacial/images
-# MAGIC ```
+# MAGIC **Saliendo de lo Pandito v4:** 18 módulos · ~65 notebooks · 3 proyectos portfolio-ready
 # MAGIC
-# MAGIC **Caso 2: README profesional del repositorio**
-# MAGIC ```markdown
-# MAGIC # Cristian Ortega - Data Scientist
+# MAGIC Ya dominas:
 # MAGIC
-# MAGIC 📊 Analista de datos especializado en Python, SQL y PySpark.
-# MAGIC
-# MAGIC ## Skills
-# MAGIC Python | Pandas | PySpark | SQL | MLflow | Plotly | GeoPandas | H3
-# MAGIC
-# MAGIC ## Proyectos
-# MAGIC 1. [Auditoria Automatizada](projects/01-auditoria/) - Deteccion de anomalias
-# MAGIC 2. [Cash Flow Analysis](projects/02-cashflow/) - Modelo financiero
-# MAGIC 3. [Geoespacial Big Data](projects/03-geoespacial/) - H3 + PySpark
-# MAGIC
-# MAGIC ## Contacto
-# MAGIC 📧 cristian@example.com | 💼 LinkedIn | 🐙 GitHub
-# MAGIC ```
-# MAGIC
-# MAGIC **Caso 3: README por proyecto**
-# MAGIC ```markdown
-# MAGIC # Auditoria Automatizada de Ventas
-# MAGIC
-# MAGIC ## Descripcion
-# MAGIC Pipeline de auditoria que analiza 100% de registros para detectar
-# MAGIC anomalias usando Z-score, IQR y Ley de Benford.
-# MAGIC
-# MAGIC ## Tecnologias
-# MAGIC Python, Pandas, NumPy, SciPy, Plotly
-# MAGIC
-# MAGIC ## Resultados
-# MAGIC - 300 registros analizados en < 5 segundos
-# MAGIC - 12 anomalias detectadas (4% del total)
-# MAGIC - 3 criticas priorizadas para investigacion
-# MAGIC
-# MAGIC ## Como ejecutar
-# MAGIC 1. Abrir notebook en Databricks
-# MAGIC 2. Ejecutar celdas en orden
-# MAGIC 3. Revisar dashboard de hallazgos
-# MAGIC ```
-# MAGIC
-# MAGIC **Caso 4: Activar GitHub Pages**
-# MAGIC ```bash
-# MAGIC # Settings > Pages > Source: main branch > /root
-# MAGIC # URL: https://tu-usuario.github.io
-# MAGIC # Tu portfolio esta vivo y accesible
-# MAGIC ```
-# MAGIC
-# MAGIC **Caso 5: Compartir en LinkedIn**
-# MAGIC ```markdown
-# MAGIC He completado "Saliendo de lo Pandito v4" - 18 modulos de
-# MAGIC analitica moderna con Python, PySpark, SQL y ML.
-# MAGIC
-# MAGIC Mi portfolio: https://tu-usuario.github.io
-# MAGIC
-# MAGIC Proyectos:
-# MAGIC 1. Auditoria automatizada con deteccion de anomalias
-# MAGIC 2. Modelo financiero de Cash Flow con escenarios
-# MAGIC 3. Big Data geoespacial con H3 y PySpark
-# MAGIC
-# MAGIC #DataScience #Python #PySpark #Databricks
-# MAGIC ```
+# MAGIC ✅ Python, Pandas, NumPy y SciPy.   
+# MAGIC ✅ PySpark, Spark SQL, Delta Lake y ETL automatizado.   
+# MAGIC ✅ SQL Editor, Unity Catalog y gobernanza de datos.   
+# MAGIC ✅ Plotly, AI/BI Dashboards y Genie Spaces.   
+# MAGIC ✅ GeoPandas, H3 y analítica geoespacial.   
+# MAGIC ✅ MLflow: regresión, clasificación, clustering y LSTM.   
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ### 🏆 ¡FELICITACIONES! Has completado el curso completo
+# MAGIC ## 💪 Reto final del curso
 # MAGIC
-# MAGIC **Saliendo de lo Pandito v4 - Recorrido completo:**
+# MAGIC **Tu portafolio profesional:**
 # MAGIC
-# MAGIC | Módulo | Tema | Notebooks |
-# MAGIC |--------|------|-----------|
-# MAGIC | 01 | Entorno Databricks y Git | 2 |
-# MAGIC | 02 | Guía Rápida Genie Code | 5 |
-# MAGIC | 03 | Fundamentos Python | 4 |
-# MAGIC | 04 | Limpieza y Preparación | 5 |
-# MAGIC | 05 | Reshaping y Conciliaciones | 4 |
-# MAGIC | 06 | Agregaciones y KPIs | 4 |
-# MAGIC | 07 | Series de Tiempo | 4 |
-# MAGIC | 08 | Visualización Plotly | 5 |
-# MAGIC | 09 | GeoPandas | 3 |
-# MAGIC | 10 | Uber H3 | 3 |
-# MAGIC | 11 | PySpark Core | 3 |
-# MAGIC | 12 | PySpark Transformación | 3 |
-# MAGIC | 13 | Performance Spark | 3 |
-# MAGIC | 14 | SQL Editor | 4 |
-# MAGIC | 15 | Delta Lake | 5 |
-# MAGIC | 16 | Genie AI/BI | 4 |
-# MAGIC | 17 | Machine Learning | 6 |
-# MAGIC | 18 | Proyectos Integradores | 4 |
-# MAGIC
-# MAGIC **Total: 18 módulos | ~65 notebooks | 3 proyectos portfolio-ready**
-# MAGIC
-# MAGIC **Habilidades adquiridas:**
-# MAGIC * ✅ Python, Pandas, NumPy, SciPy
-# MAGIC * ✅ PySpark, Spark SQL, Delta Lake
-# MAGIC * ✅ SQL Editor, Unity Catalog, gobernanza
-# MAGIC * ✅ Plotly, AI/BI Dashboards, Genie Spaces
-# MAGIC * ✅ GeoPandas, H3, analítica geoespacial
-# MAGIC * ✅ MLflow, regresión, clasificación, clustering, LSTM
-# MAGIC * ✅ ETL automatizado, Bronze/Silver/Gold
-# MAGIC * ✅ Git, GitHub, portfolio profesional
+# MAGIC ✅ Crea el repositorio tu-usuario.github.io en GitHub.   
+# MAGIC ✅ Documenta los 3 proyectos integradores con README y screenshots.   
+# MAGIC ✅ Activa GitHub Pages y comparte la URL en LinkedIn.   
+# MAGIC ✅ Sigue practicando: el único límite ahora es tu imaginación.   
 # MAGIC
 # MAGIC ---
+# MAGIC
 # MAGIC
 # MAGIC <div style="background: linear-gradient(90deg, #2563eb 0%, #60a5fa 100%); padding: 20px; border-radius: 10px; color: white; text-align: center;">
 # MAGIC   <h3>🎓 ¡Curso Completado! Saliendo de lo Pandito v4</h3>
-# MAGIC   <p><i>"De Excel a PySpark, de analista a cientifico de datos. El unico limite ahora es tu imaginacion."</i></p>
 # MAGIC   <p style="margin-top: 10px; font-size: 1.1em;">🚀 ¡Felicidades, Cristian! 🎉</p>
 # MAGIC </div>

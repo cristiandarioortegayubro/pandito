@@ -27,29 +27,25 @@
 # MAGIC
 # MAGIC ## 📋 Pre-requisitos
 # MAGIC
-# MAGIC * ✅ Notebook 13_01 completado (Caching y Memory Management)
-# MAGIC * ✅ Entender particiones y paralelismo en Spark
-# MAGIC * ✅ Conocimiento de groupBy y joins distribuidos
+# MAGIC * ✅ Notebook 13_01 completado (Caching y Memory Management)  
+# MAGIC * ✅ Entender particiones y paralelismo en Spark  
+# MAGIC * ✅ Conocimiento de groupBy y joins distribuidos  
+# MAGIC * ⚠️ **Opcional:** Conocer hash partitioning (se explica desde cero)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 📚 Contenido
+# MAGIC ## 🎯 ¿Por qué este notebook?
 # MAGIC
-# MAGIC 1. ¿Qué es Data Skew y por qué mata el performance?
-# MAGIC 2. Detección de skew con groupBy + count
-# MAGIC 3. Salting: la técnica para mitigar skew
-# MAGIC 4. repartition vs coalesce: cuándo usar cada uno
-# MAGIC 5. Adaptive Query Execution (AQE) automático
+# MAGIC **El desafío del cuello de botella:**
+# MAGIC - Una partición con el 99% de los datos paraliza todo el job
+# MAGIC - El executor con la partición grande se vuelve el cuello de botella
+# MAGIC - Un job de 10 minutos puede tomar 2 horas por skew no detectado
 # MAGIC
-# MAGIC ---
-# MAGIC
-# MAGIC ## 💡 Por qué importa
-# MAGIC
-# MAGIC **Data Skew** = una partición tiene 99% de los datos, las demás casi vacías.  
-# MAGIC El executor con la partición grande se vuelve el cuello de botella.  
-# MAGIC Spark no puede paralelizar lo que está en una sola partición.
-# MAGIC
-# MAGIC **Impacto real:** Un job de 10 minutos puede tomar 2 horas por skew no detectado.
+# MAGIC **Con este notebook:**
+# MAGIC - Detectas skew con groupBy().count() y Spark UI
+# MAGIC - Aplicas salting para romper la clave dominante
+# MAGIC - Eliges entre repartition y coalesce según el caso
+# MAGIC - Dejas que AQE mitigue el skew automáticamente
 # MAGIC
 # MAGIC ---
 # MAGIC
@@ -57,10 +53,38 @@
 # MAGIC
 # MAGIC > **"Si una clave domina, el paralelismo muere"**
 # MAGIC > 
-# MAGIC > Data skew no es un error, es un patrón de datos.  
-# MAGIC > La solución no es más hardware, es redistribuir la carga.
-# MAGIC > 
-# MAGIC > * Detectar → Salting → Repartition → Verificar
+# MAGIC > Al enfrentar skew:
+# MAGIC > * Detecta con groupBy().count() y compara particiones
+# MAGIC > * Salting agrega un sufijo aleatorio a la clave dominante
+# MAGIC > * repartition redistribuye; coalesce solo reduce
+# MAGIC >
+# MAGIC > Data skew no es un error: es un patrón de datos que se corrige.
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## 📖 Contenido del notebook
+# MAGIC
+# MAGIC 1. **¿Qué es Data Skew?** - Por qué mata el performance  
+# MAGIC 2. **Detección de skew** - groupBy + count  
+# MAGIC 3. **Salting** - Romper la clave dominante  
+# MAGIC 4. **repartition vs coalesce** - Cuándo usar cada uno  
+# MAGIC 5. **Adaptive Query Execution** - Skew join automático
+
+# COMMAND ----------
+
+# DBTITLE 1,💾 Datos del Proyecto
+# MAGIC %md
+# MAGIC ## 💾 Los datos del proyecto: base para detectar skew
+# MAGIC
+# MAGIC Cargamos el **dataset oficial de Los Andes Market** desde Unity Catalog como **Spark DataFrame**, y preparamos las funciones de detección de asimetría.
+# MAGIC
+# MAGIC ### 🔑 Qué hace la siguiente celda
+# MAGIC
+# MAGIC 1. Carga `ventas_mensuales_mendoza_h3` con `spark.table(...)` e importa `spark_partition_id`, `rand`, `floor` — el arsenal del salting
+# MAGIC 2. Imprime el total de registros cargados
+# MAGIC 3. Si la tabla no existe, sugiere ejecutar primero `00_05_Preparacion_Datos_Empresariales.ipynb`
+# MAGIC
+# MAGIC > 💡 En este notebook interrogaremos la **distribución física** de estos datos: cuántos registros caen en cada partición y si alguna clave (`sucursal_id`) concentra un porcentaje desproporcionado del total.
 
 # COMMAND ----------
 

@@ -15,6 +15,8 @@
 # MAGIC
 # MAGIC ## 🎯 Objetivos de aprendizaje
 # MAGIC
+# MAGIC Al finalizar este notebook serás capaz de:
+# MAGIC
 # MAGIC ✅ **Entender** qué son los AI/BI Dashboards (Lakeview)  
 # MAGIC ✅ **Crear** dashboards desde consultas SQL  
 # MAGIC ✅ **Diseñar** widgets: tablas, gráficos, KPIs  
@@ -25,16 +27,63 @@
 # MAGIC ---
 # MAGIC
 # MAGIC ## 📋 Pre-requisitos
-# MAGIC * ✅ Módulos 14 (SQL Editor) y 09 (Plotly) completados
+# MAGIC
+# MAGIC * ✅ Módulos 14 (SQL Editor) y 09 (Plotly) completados  
+# MAGIC * ⚠️ **Opcional:** Haber usado Power BI o Tableau (se hace el paralelo)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 📚 Contenido
-# MAGIC 1. **AI/BI Dashboards** - Qué son y cómo funcionan
-# MAGIC 2. **Crear dashboard** - Desde SQL query
-# MAGIC 3. **Widgets** - Tablas, barras, líneas, KPIs
-# MAGIC 4. **Filtros** - Interactividad con parámetros
+# MAGIC ## 🎯 ¿Por qué este notebook?
+# MAGIC
+# MAGIC **El desafío del dashboard nativo:**
+# MAGIC - Plotly vive dentro del notebook; los ejecutivos necesitan una URL
+# MAGIC - Exportar datos a otra herramienta rompe la gobernanza
+# MAGIC - AI/BI Dashboards publica desde SQL queries sin mover nada
+# MAGIC
+# MAGIC **Con este notebook:**
+# MAGIC - Creas dashboards desde consultas SQL
+# MAGIC - Diseñas widgets: tablas, barras, líneas y KPIs
+# MAGIC - Conectas filtros interactivos con parámetros
+# MAGIC - Publicas y compartes con el equipo
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## ⚠️ Regla de Oro
+# MAGIC
+# MAGIC > **"El dataset primero, los widgets después"**
+# MAGIC > 
+# MAGIC > Al diseñar dashboards:
+# MAGIC > * Cada widget cuelga de una SQL query definida
+# MAGIC > * Los filtros con parámetros conectan todos los widgets
+# MAGIC > * KPIs arriba, gráficos en el medio, detalle abajo
+# MAGIC >
+# MAGIC > Un dashboard es una historia: qué, cuánto, por qué.
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## 📖 Contenido del notebook
+# MAGIC
+# MAGIC 1. **AI/BI Dashboards** - Qué son y cómo funcionan  
+# MAGIC 2. **Crear dashboard** - Desde SQL query  
+# MAGIC 3. **Widgets** - Tablas, barras, líneas, KPIs  
+# MAGIC 4. **Filtros** - Interactividad con parámetros  
 # MAGIC 5. **Diseño** - Layout y publicación
+
+# COMMAND ----------
+
+# DBTITLE 1,💾 Datos del Proyecto
+# MAGIC %md
+# MAGIC ## 💾 Los datos del proyecto: los KPIs detrás del dashboard
+# MAGIC
+# MAGIC Cargamos el **dataset oficial de Los Andes Market** para calcular las métricas que luego publicaremos en un **AI/BI Dashboard**.
+# MAGIC
+# MAGIC ### 🔑 Qué hace la siguiente celda
+# MAGIC
+# MAGIC 1. Carga `ventas_mensuales_mendoza_h3` con `.toPandas()` (exploración local) y normaliza `fecha` a datetime
+# MAGIC 2. Imprime el total de registros y define `USAR_DATOS_REALES` con fallback
+# MAGIC 3. Imprime la guía de 5 pasos para crear un AI/BI Dashboard desde una SQL query
+# MAGIC
+# MAGIC > 💡 Cada widget del dashboard (KPI cards, bar chart, line chart, tabla) consumirá una consulta SQL distinta sobre esta misma tabla — aquí previsualizamos los datos que alimentarán esos datasets.
 
 # COMMAND ----------
 

@@ -15,6 +15,8 @@
 # MAGIC
 # MAGIC ## 🎯 Objetivos de aprendizaje
 # MAGIC
+# MAGIC Al finalizar este notebook serás capaz de:
+# MAGIC
 # MAGIC ✅ **Descomponer** una serie temporal en componentes  
 # MAGIC ✅ **Identificar** tendencia, estacionalidad y residuo  
 # MAGIC ✅ **Calcular** índices estacionales  
@@ -25,17 +27,65 @@
 # MAGIC ---
 # MAGIC
 # MAGIC ## 📋 Pre-requisitos
-# MAGIC * ✅ Notebooks 07_01 al 07_03 completados
+# MAGIC
+# MAGIC * ✅ Notebooks 07_01 al 07_03 completados  
+# MAGIC * ✅ Dominar resampling, rolling y forecasting básico  
+# MAGIC * ⚠️ **Opcional:** Conocer statsmodels (se usa seasonal_decompose con guía)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 📚 Contenido
-# MAGIC 1. **Componentes** - Tendencia, estacionalidad, residuo
-# MAGIC 2. **Descomposición aditiva** - statsmodels.seasonal_decompose
-# MAGIC 3. **Índices estacionales** - Factor por mes
-# MAGIC 4. **Ajuste estacional** - Eliminar estacionalidad
-# MAGIC 5. **Detección automática** - Identificar patrones
+# MAGIC ## 🎯 ¿Por qué este notebook?
+# MAGIC
+# MAGIC **El desafío del ruido:**
+# MAGIC - Las ventas mezclan tendencia, estacionalidad y ruido en una sola línea
+# MAGIC - Diciembre alto vs enero bajo puede ser solo estacionalidad, no un problema
+# MAGIC - Sin descomponer, confundes patrón con anomalía
+# MAGIC
+# MAGIC **Con este notebook:**
+# MAGIC - Descompones la serie en tendencia, estacionalidad y residuo
+# MAGIC - Calculas índices estacionales mes por mes
+# MAGIC - Ajustas la serie para comparar períodos equivalentes
+# MAGIC - Detectas anomalías en los residuos (±2σ)
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## ⚠️ Regla de Oro
+# MAGIC
+# MAGIC > **"Tendencia + estacionalidad + residuo: tres historias distintas"**
+# MAGIC > 
+# MAGIC > Al descomponer una serie:
+# MAGIC > * Descompón antes de interpretar cualquier movimiento
+# MAGIC > * El ajuste estacional hace comparables los meses
+# MAGIC > * Residuos grandes = algo inusual que investigar
+# MAGIC >
+# MAGIC > Enero contra diciembre sin ajuste es comparar peras con manzanas.
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## 📖 Contenido del notebook
+# MAGIC
+# MAGIC 1. **Componentes** - Tendencia, estacionalidad, residuo  
+# MAGIC 2. **Descomposición aditiva** - statsmodels.seasonal_decompose  
+# MAGIC 3. **Índices estacionales** - Factor por mes  
+# MAGIC 4. **Ajuste estacional** - Eliminar estacionalidad  
+# MAGIC 5. **Detección automática** - Identificar patrones  
 # MAGIC 6. **Caso integrador** - Análisis completo de ventas
+
+# COMMAND ----------
+
+# DBTITLE 1,💾 Datos del Proyecto
+# MAGIC %md
+# MAGIC ## 💾 Los datos del proyecto: base para descomposición
+# MAGIC
+# MAGIC Cargamos el **dataset oficial de Los Andes Market** desde Unity Catalog (`pandito_ds.default.ventas_mensuales_mendoza_h3`): la serie mensual que descompondremos en tendencia, estacionalidad y residuo.
+# MAGIC
+# MAGIC ### 🔑 Qué hace la siguiente celda
+# MAGIC
+# MAGIC 1. Carga las 300 ventas mensuales (2019-2023) con `spark.table(...).toPandas()`
+# MAGIC 2. Convierte `fecha` a datetime — la descomposición exige una serie ordenada
+# MAGIC 3. Define `USAR_DATOS_REALES` con fallback a datos sintéticos
+# MAGIC
+# MAGIC > 💡 `seasonal_decompose` necesita además una **frecuencia explícita**: en las celdas de práctica la serie se agregará por mes y se fijará con `asfreq('MS')`.
 
 # COMMAND ----------
 
@@ -339,107 +389,43 @@ print("\n" + "="*70)
 
 # DBTITLE 1,🎓 Conclusiones
 # MAGIC %md
-# MAGIC ## 🎓 Conclusiones del Notebook 07_04
+# MAGIC ## 🎓 Conclusiones
 # MAGIC
 # MAGIC ### ✅ Lo que aprendiste
 # MAGIC
-# MAGIC 1. **Descomposición de series temporales:**
-# MAGIC    ```python
-# MAGIC    from statsmodels.tsa.seasonal import seasonal_decompose
-# MAGIC    
-# MAGIC    decomposition = seasonal_decompose(monthly['ventas'], model='additive', period=12)
-# MAGIC    trend = decomposition.trend
-# MAGIC    seasonal = decomposition.seasonal
-# MAGIC    resid = decomposition.resid
-# MAGIC    ```
-# MAGIC
-# MAGIC 2. **Modelo aditivo vs multiplicativo:**
-# MAGIC    ```python
-# MAGIC    # Aditivo: Serie = Tendencia + Estacionalidad + Residuo
-# MAGIC    # (estacionalidad constante en magnitud)
-# MAGIC    seasonal_decompose(df, model='additive', period=12)
-# MAGIC    
-# MAGIC    # Multiplicativo: Serie = Tendencia × Estacionalidad × Residuo
-# MAGIC    # (estacionalidad crece con la tendencia)
-# MAGIC    seasonal_decompose(df, model='multiplicative', period=12)
-# MAGIC    ```
-# MAGIC
-# MAGIC 3. **Índices estacionales:**
-# MAGIC    ```python
-# MAGIC    # Factor por mes: >1 = sobre el promedio, <1 = bajo el promedio
-# MAGIC    seasonal_monthly = seasonal.groupby(seasonal.index.month).mean()
-# MAGIC    # Dic: +35% (alta temporada), Ene: -15% (baja temporada)
-# MAGIC    ```
-# MAGIC
-# MAGIC 4. **Ajuste estacional:**
-# MAGIC    ```python
-# MAGIC    # Eliminar el efecto estacional para ver la tendencia real
-# MAGIC    ventas_ajustadas = monthly['ventas'] - seasonal  # aditivo
-# MAGIC    # o
-# MAGIC    ventas_ajustadas = monthly['ventas'] / seasonal  # multiplicativo
-# MAGIC    ```
-# MAGIC
-# MAGIC 5. **Detección de anomalías:**
-# MAGIC    - Residuos grandes = algo inusual ocurrió
-# MAGIC    - `resid.std()` mide la magnitud típica del ruido
-# MAGIC    - Valores fuera de ±2σ son candidatos a investigación
+# MAGIC 1. **Descomposición de series** (seasonal_decompose: tendencia, estacionalidad, residuo)
+# MAGIC 2. **Modelo aditivo vs multiplicativo** (según la estacionalidad crezca o no con la tendencia)
+# MAGIC 3. **Índices estacionales** (factor por mes: >1 sobre el promedio, <1 bajo el promedio)
+# MAGIC 4. **Ajuste estacional** (eliminar el efecto estacional para ver la tendencia real)
+# MAGIC 5. **Detección de anomalías** (residuos fuera de ±2σ para investigar)
+# MAGIC 6. **Caso integrador** (descomposición completa de ventas reales)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ### 🛠️ Guía rápida de descomposición
+# MAGIC ## 🎉 ¡Felicitaciones! Completaste el módulo 07
 # MAGIC
-# MAGIC **Caso 1: Datos mensuales con estacionalidad anual**
-# MAGIC ```python
-# MAGIC result = seasonal_decompose(df, model='additive', period=12)
-# MAGIC result.plot()
-# MAGIC ```
+# MAGIC Ya dominas:
 # MAGIC
-# MAGIC **Caso 2: Datos trimestrales con estacionalidad anual**
-# MAGIC ```python
-# MAGIC result = seasonal_decompose(df, model='additive', period=4)
-# MAGIC ```
-# MAGIC
-# MAGIC **Caso 3: Datos diarios con estacionalidad semanal**
-# MAGIC ```python
-# MAGIC result = seasonal_decompose(df, model='additive', period=7)
-# MAGIC ```
-# MAGIC
-# MAGIC **Caso 4: Ajuste estacional para comparar períodos**
-# MAGIC ```python
-# MAGIC # Eliminar estacionalidad y comparar tendencia real
-# MAGIC ventas_ajustadas = df['ventas'] - result.seasonal
-# MAGIC # Ahora enero vs diciembre son comparables
-# MAGIC ```
-# MAGIC
-# MAGIC **Caso 5: Extraer componentes individualmente**
-# MAGIC ```python
-# MAGIC trend = result.trend        # dirección de largo plazo
-# MAGIC seasonal = result.seasonal   # patrón repetitivo
-# MAGIC resid = result.resid        # ruido y anomalías
-# MAGIC ```
+# MAGIC ✅ Manipular series con DatetimeIndex y resample.   
+# MAGIC ✅ Calcular ventanas móviles y suavizar series.   
+# MAGIC ✅ Deflactar con IPC y calcular CAGR real.   
+# MAGIC ✅ Generar pronósticos y evaluarlos con MAE, MAPE y RMSE.   
+# MAGIC ✅ Descomponer series y detectar anomalías en residuos.   
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ### 🏆 Resumen del Módulo 07
+# MAGIC ## 💪 Reto final del módulo 07
 # MAGIC
-# MAGIC **Aprendiste:**
+# MAGIC **Proyecto integrador:**
 # MAGIC
-# MAGIC 1. **07_01 - Resampling y Ventanas Móviles:** Cambio de frecuencia, promedios móviles, suavizado
-# MAGIC 2. **07_02 - Deflactación IPC y CAGR:** Ajuste por inflación, crecimiento real vs nominal
-# MAGIC 3. **07_03 - Forecasting y Predicción:** Naive, regresión lineal, naive seasonal, MAE/MAPE/RMSE
-# MAGIC 4. **07_04 - Descomposición Estacional:** Tendencia, estacionalidad, residuo, ajuste estacional
-# MAGIC
-# MAGIC **Habilidades adquiridas:**
-# MAGIC * ✅ Manipular series temporales con DatetimeIndex y resample
-# MAGIC * ✅ Deflactar series y calcular CAGR real
-# MAGIC * ✅ Generar pronósticos y evaluarlos con métricas
-# MAGIC * ✅ Descomponer series y ajustar por estacionalidad
-# MAGIC * ✅ Detectar anomalías mediante análisis de residuos
+# MAGIC ✅ Toma la serie de ventas mensuales de Los Andes Market (2019-2023).   
+# MAGIC ✅ Resamplea, suaviza y calcula el CAGR real deflactando por IPC.   
+# MAGIC ✅ Pronostica el próximo año con naive seasonal y mide el MAPE.   
+# MAGIC ✅ Descompón la serie y ajusta por estacionalidad antes de presentar.   
 # MAGIC
 # MAGIC ---
 # MAGIC
 # MAGIC
 # MAGIC <div style="background: linear-gradient(90deg, #2563eb 0%, #60a5fa 100%); padding: 20px; border-radius: 10px; color: white; text-align: center;">
 # MAGIC   <h3>📈 ¡Módulo 07 Completado!</h3>
-# MAGIC   <p><i>"Dominas series de tiempo: desde resampling hasta descomposición estacional. Ahora puedes analizar tendencias reales detrás del ruido."</i></p>
 # MAGIC </div>

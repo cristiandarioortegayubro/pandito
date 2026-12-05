@@ -15,6 +15,8 @@
 # MAGIC
 # MAGIC ## 🎯 Objetivos de aprendizaje
 # MAGIC
+# MAGIC Al finalizar este notebook serás capaz de:
+# MAGIC
 # MAGIC ✅ **Entender** qué son las Window Functions  
 # MAGIC ✅ **Aplicar** ROW_NUMBER, RANK, DENSE_RANK  
 # MAGIC ✅ **Usar** LAG y LEAD para comparar períodos  
@@ -24,17 +26,64 @@
 # MAGIC ---
 # MAGIC
 # MAGIC ## 📋 Pre-requisitos
-# MAGIC * ✅ Notebook 15_01 completado (PySpark SQL)
-# MAGIC * ✅ Conocimiento de GROUP BY y agregaciones
+# MAGIC
+# MAGIC * ✅ Notebook 15_01 completado (PySpark SQL)  
+# MAGIC * ✅ Conocimiento de GROUP BY y agregaciones  
+# MAGIC * ⚠️ **Opcional:** Conocer window functions de SQL (se explican desde cero)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 📚 Contenido
-# MAGIC 1. **Window Functions** - Concepto y sintaxis
-# MAGIC 2. **ROW_NUMBER, RANK, DENSE_RANK** - Ranking
-# MAGIC 3. **LAG y LEAD** - Comparación temporal
-# MAGIC 4. **Running totals y promedios móviles** - Acumulados
+# MAGIC ## 🎯 ¿Por qué este notebook?
+# MAGIC
+# MAGIC **El desafío de la comparación:**
+# MAGIC - ¿Cuánto creció cada sucursal respecto al mes anterior?
+# MAGIC - GROUP BY colapsa las filas; la ventana las conserva
+# MAGIC - LAG/LEAD y running totals responden sin self-joins costosos
+# MAGIC
+# MAGIC **Con este notebook:**
+# MAGIC - Rankeas con ROW_NUMBER, RANK y DENSE_RANK
+# MAGIC - Comparas períodos con LAG y LEAD
+# MAGIC - Acumulas running totals y promedios móviles
+# MAGIC - Defines ventanas con PARTITION BY y ORDER BY
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## ⚠️ Regla de Oro
+# MAGIC
+# MAGIC > **"PARTITION BY define el grupo, ORDER BY define el orden"**
+# MAGIC > 
+# MAGIC > Al usar ventanas:
+# MAGIC > * ROW_NUMBER enumera; RANK empata y salta; DENSE_RANK empata y no salta
+# MAGIC > * LAG/LEAD comparan filas sin self-join
+# MAGIC > * La ventana calcula SIN colapsar filas
+# MAGIC >
+# MAGIC > GROUP BY resume y pierde filas; Window calcula y conserva.
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## 📖 Contenido del notebook
+# MAGIC
+# MAGIC 1. **Window Functions** - Concepto y sintaxis  
+# MAGIC 2. **ROW_NUMBER, RANK, DENSE_RANK** - Ranking  
+# MAGIC 3. **LAG y LEAD** - Comparación temporal  
+# MAGIC 4. **Running totals y promedios móviles** - Acumulados  
 # MAGIC 5. **PARTITION BY y ORDER BY** - Particionado de ventanas
+
+# COMMAND ----------
+
+# DBTITLE 1,💾 Datos del Proyecto
+# MAGIC %md
+# MAGIC ## 💾 Los datos del proyecto: el lienzo de las ventanas
+# MAGIC
+# MAGIC Cargamos el **dataset oficial de Los Andes Market** desde Unity Catalog y preparamos el arsenal de funciones de ventana que usaremos sobre él.
+# MAGIC
+# MAGIC ### 🔑 Qué hace la siguiente celda
+# MAGIC
+# MAGIC 1. Carga `ventas_mensuales_mendoza_h3` con `spark.table(...)` y lo registra como vista temporal `ventas`
+# MAGIC 2. Importa `Window` y las funciones de ventana: `row_number`, `rank`, `dense_rank`, `lag`, `lead`
+# MAGIC 3. Imprime el total de registros y define `USAR_DATOS_REALES` con fallback
+# MAGIC
+# MAGIC > 💡 Con este dataset haremos rankings de sucursales por zona, crecimiento mes a mes con `LAG` y acumulados con `SUM(...) OVER (...)` — siempre conservando las filas, sin colapsarlas como `GROUP BY`.
 
 # COMMAND ----------
 

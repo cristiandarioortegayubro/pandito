@@ -13,7 +13,9 @@
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 🎯 Objetivos
+# MAGIC ## 🎯 Objetivos de aprendizaje
+# MAGIC
+# MAGIC Al finalizar este notebook serás capaz de:
 # MAGIC
 # MAGIC ✅ **Construir** un modelo de cash flow  
 # MAGIC ✅ **Calcular** EBITDA, márgenes y ratios financieros  
@@ -24,16 +26,62 @@
 # MAGIC ---
 # MAGIC
 # MAGIC ## 📋 Pre-requisitos
-# MAGIC * ✅ Módulos 01-17 completados
+# MAGIC
+# MAGIC * ✅ Módulos 01-17 completados  
+# MAGIC * ⚠️ **Opcional:** Conocer contabilidad básica (se definen todos los términos)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 📚 Contenido
-# MAGIC 1. Modelo de Cash Flow
-# MAGIC 2. Cálculo de EBITDA y márgenes
-# MAGIC 3. Análisis de liquidez
-# MAGIC 4. Forecasting de ventas
-# MAGIC 5. Dashboard ejecutivo
+# MAGIC ## 🎯 ¿Por qué este notebook?
+# MAGIC
+# MAGIC **El desafío de la liquidez:**
+# MAGIC - Una empresa rentable puede quedarse sin caja
+# MAGIC - El cash flow revela lo que el P&L oculta
+# MAGIC - Los escenarios proyectan el futuro bajo supuestos explícitos
+# MAGIC
+# MAGIC **Con este notebook:**
+# MAGIC - Construyes el modelo de cash flow completo
+# MAGIC - Calculas EBITDA, márgenes y ratios de liquidez
+# MAGIC - Proyectas escenarios con forecasting
+# MAGIC - Publicas el dashboard ejecutivo
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## ⚠️ Regla de Oro
+# MAGIC
+# MAGIC > **"Rentabilidad no es liquidez: el cash flow manda"**
+# MAGIC > 
+# MAGIC > Al modelar finanzas:
+# MAGIC > * EBITDA mide la operación; el flujo de caja mide la supervivencia
+# MAGIC > * Cada escenario declara sus supuestos
+# MAGIC > * Los ratios se comparan contra la industria
+# MAGIC >
+# MAGIC > Un modelo sin escenarios es una sola predicción frágil.
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## 📖 Contenido del notebook
+# MAGIC
+# MAGIC 1. **Modelo de cash flow** - Flujos operativos, inversión y financiamiento  
+# MAGIC 2. **EBITDA y márgenes** - Ratios financieros  
+# MAGIC 3. **Análisis de liquidez** - Ratios de corto plazo  
+# MAGIC 4. **Forecasting de ventas** - Escenarios y proyección  
+# MAGIC 5. **Dashboard ejecutivo** - Plotly y AI/BI
+
+# COMMAND ----------
+
+# DBTITLE 1,💾 Datos del Proyecto
+# MAGIC %md
+# MAGIC ## 💾 Los datos del proyecto: la base del modelo financiero
+# MAGIC
+# MAGIC Segundo **proyecto integrador**: cargamos el **dataset oficial de Los Andes Market** como insumo del modelo de cash flow end-to-end.
+# MAGIC
+# MAGIC ### 🔑 Qué hace la siguiente celda
+# MAGIC
+# MAGIC 1. Carga `ventas_mensuales_mendoza_h3` con `spark.table(...).toPandas()` y normaliza `fecha` a datetime
+# MAGIC 2. Imprime los registros disponibles y define `USAR_DATOS_REALES` con fallback
+# MAGIC
+# MAGIC > 💡 Sobre estas ventas construiremos toda la estructura financiera — COGS, gastos operativos, EBITDA, impuestos y cash flow neto — con supuestos explícitos, y la proyectaremos en escenarios.
 
 # COMMAND ----------
 

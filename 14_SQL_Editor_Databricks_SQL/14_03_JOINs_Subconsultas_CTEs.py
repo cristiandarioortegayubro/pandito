@@ -15,6 +15,8 @@
 # MAGIC
 # MAGIC ## 🎯 Objetivos de aprendizaje
 # MAGIC
+# MAGIC Al finalizar este notebook serás capaz de:
+# MAGIC
 # MAGIC ✅ **Combinar** tablas con INNER, LEFT, RIGHT, FULL JOIN  
 # MAGIC ✅ **Escribir** subconsultas correlacionadas y no correlacionadas  
 # MAGIC ✅ **Crear** Common Table Expressions (CTEs)  
@@ -26,19 +28,64 @@
 # MAGIC
 # MAGIC ## 📋 Pre-requisitos
 # MAGIC
-# MAGIC * ✅ Notebooks 14_01 y 14_02 completados
-# MAGIC * ✅ Comprensión de GROUP BY y CASE WHEN
+# MAGIC * ✅ Notebooks 14_01 y 14_02 completados  
+# MAGIC * ✅ Comprensión de GROUP BY y CASE WHEN  
+# MAGIC * ⚠️ **Opcional:** Conocer JOINs de SQL estándar (se hace el paralelo)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 📚 Contenido
+# MAGIC ## 🎯 ¿Por qué este notebook?
 # MAGIC
-# MAGIC 1. **INNER JOIN** - Intersección de tablas
-# MAGIC 2. **LEFT/RIGHT/FULL JOIN** - Preservación de filas
-# MAGIC 3. **Subconsultas** - Consultas anidadas
-# MAGIC 4. **CTEs (WITH)** - Tablas temporales nombradas
-# MAGIC 5. **EXISTS / NOT EXISTS** - Verificación de existencia
+# MAGIC **El desafío de combinar:**
+# MAGIC - Los datos viven en tablas separadas: ventas, clientes, productos
+# MAGIC - El JOIN es la operación que las une
+# MAGIC - El caso real: conciliar libro vs extracto bancario en SQL puro
+# MAGIC
+# MAGIC **Con este notebook:**
+# MAGIC - Combinas tablas con INNER, LEFT, RIGHT y FULL JOIN
+# MAGIC - Escribes subconsultas y CTEs legibles
+# MAGIC - Verificas existencia con EXISTS / NOT EXISTS
+# MAGIC - Resuelves una conciliación bancaria completa en SQL
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## ⚠️ Regla de Oro
+# MAGIC
+# MAGIC > **"JOIN en la clave, CTE para legibilidad, EXISTS para existencia"**
+# MAGIC > 
+# MAGIC > Al combinar tablas:
+# MAGIC > * INNER conserva coincidencias; LEFT conserva la tabla izquierda
+# MAGIC > * Un CTE (WITH) se lee de arriba hacia abajo
+# MAGIC > * EXISTS escala mejor que IN en subconsultas grandes
+# MAGIC >
+# MAGIC > Un JOIN sin clave definida es un producto cartesiano disfrazado.
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## 📖 Contenido del notebook
+# MAGIC
+# MAGIC 1. **INNER JOIN** - Intersección de tablas  
+# MAGIC 2. **LEFT/RIGHT/FULL JOIN** - Preservación de filas  
+# MAGIC 3. **Subconsultas** - Consultas anidadas  
+# MAGIC 4. **CTEs (WITH)** - Tablas temporales nombradas  
+# MAGIC 5. **EXISTS / NOT EXISTS** - Verificación de existencia  
 # MAGIC 6. **Caso integrador** - Conciliación bancaria con SQL
+
+# COMMAND ----------
+
+# DBTITLE 1,💾 Datos del Proyecto
+# MAGIC %md
+# MAGIC ## 💾 Los datos del proyecto: inventario de tablas para joins
+# MAGIC
+# MAGIC Antes de combinar datos, exploramos con SQL qué tablas ofrece el schema del proyecto en Unity Catalog.
+# MAGIC
+# MAGIC ### 🔑 Qué hace la siguiente celda
+# MAGIC
+# MAGIC 1. Se posiciona en el contexto con `USE CATALOG` / `USE SCHEMA`
+# MAGIC 2. Lista los objetos disponibles con `SHOW TABLES IN pandito_ds.default`
+# MAGIC 3. Previsualiza `ventas_mensuales_mendoza_h3` con `LIMIT 5`
+# MAGIC
+# MAGIC > 💡 El proyecto tiene una tabla principal; los JOINs de este notebook se construirán sobre **tablas derivadas con CTEs** — self-joins que comparan cada mes contra promedios y rankings calculados en la misma consulta.
 
 # COMMAND ----------
 

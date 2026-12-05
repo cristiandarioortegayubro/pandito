@@ -13,7 +13,9 @@
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 🎯 Objetivos
+# MAGIC ## 🎯 Objetivos de aprendizaje
+# MAGIC
+# MAGIC Al finalizar este notebook serás capaz de:
 # MAGIC
 # MAGIC ✅ **Construir** un pipeline ETL completo  
 # MAGIC ✅ **Aplicar** Extract, Transform, Load  
@@ -25,17 +27,65 @@
 # MAGIC ---
 # MAGIC
 # MAGIC ## 📋 Pre-requisitos
-# MAGIC * ✅ Módulos 12-15 completados
+# MAGIC
+# MAGIC * ✅ Módulos 12-15 completados  
+# MAGIC * ✅ Dominar transformaciones Spark y Delta Lake  
+# MAGIC * ⚠️ **Opcional:** Conocer herramientas ETL clásicas (Informatica, SSIS — se contrasta el enfoque)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 📚 Contenido
-# MAGIC 1. **ETL** - Concepto y etapas
-# MAGIC 2. **Extract** - Cargar desde Unity Catalog
-# MAGIC 3. **Transform** - Limpieza, agregaciones, enriquecimiento
-# MAGIC 4. **Load** - Escribir a Delta/Parquet
-# MAGIC 5. **Control de calidad** - Validaciones
+# MAGIC ## 🎯 ¿Por qué este notebook?
+# MAGIC
+# MAGIC **El desafío de producción:**
+# MAGIC - Un análisis en un notebook no es un pipeline
+# MAGIC - Producción exige ETL repetible, validado y monitoreado
+# MAGIC - Databricks Jobs automatiza todo con una ejecución diaria
+# MAGIC
+# MAGIC **Con este notebook:**
+# MAGIC - Construyes EXTRACT → TRANSFORM → LOAD → VALIDATE
+# MAGIC - Escribes a Delta/Parquet con mode idempotente
+# MAGIC - Implementas control de calidad con assertions
+# MAGIC - Preparas el pipeline para Jobs de Databricks
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## ⚠️ Regla de Oro
+# MAGIC
+# MAGIC > **"EXTRACT → TRANSFORM → LOAD → VALIDATE, en ese orden"**
+# MAGIC > 
+# MAGIC > Al construir pipelines:
+# MAGIC > * Extrae de Unity Catalog, no de rutas sueltas
+# MAGIC > * Valida con assertions DESPUÉS de escribir
+# MAGIC > * mode("overwrite") = idempotente: re-ejecutar sin miedo
+# MAGIC >
+# MAGIC > Un ETL sin validaciones es una apuesta, no un pipeline.
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## 📖 Contenido del notebook
+# MAGIC
+# MAGIC 1. **ETL** - Concepto y etapas  
+# MAGIC 2. **Extract** - Cargar desde Unity Catalog  
+# MAGIC 3. **Transform** - Limpieza, agregaciones, enriquecimiento  
+# MAGIC 4. **Load** - Escribir a Delta/Parquet  
+# MAGIC 5. **Control de calidad** - Validaciones  
 # MAGIC 6. **Pipeline completo** - Caso integrador
+
+# COMMAND ----------
+
+# DBTITLE 1,💾 Datos del Proyecto
+# MAGIC %md
+# MAGIC ## 💾 Los datos del proyecto: la fuente EXTRACT del pipeline
+# MAGIC
+# MAGIC Cargamos el **dataset oficial de Los Andes Market** desde Unity Catalog: será la etapa **EXTRACT** del pipeline ETL completo que construiremos en este notebook.
+# MAGIC
+# MAGIC ### 🔑 Qué hace la siguiente celda
+# MAGIC
+# MAGIC 1. Carga `ventas_mensuales_mendoza_h3` como `df_raw` (datos crudos, sin transformar) con `spark.table(...)`
+# MAGIC 2. Importa el arsenal de transformación: `year`, `month`, `when`, `isnull` para el enriquecimiento
+# MAGIC 3. Imprime los registros extraídos y define `USAR_DATOS_REALES` con fallback
+# MAGIC
+# MAGIC > 💡 `df_raw` respeta la convención ETL: los datos crudos se leen tal cual llegan; la limpieza, deduplicación y columnas calculadas llegan en la etapa TRANSFORM, nunca mezcladas con la extracción.
 
 # COMMAND ----------
 
@@ -341,147 +391,43 @@ print("\n" + "="*70)
 
 # DBTITLE 1,🎓 Conclusiones
 # MAGIC %md
-# MAGIC ## 🎓 Conclusiones del Notebook 15_05
+# MAGIC ## 🎓 Conclusiones
 # MAGIC
 # MAGIC ### ✅ Lo que aprendiste
 # MAGIC
-# MAGIC 1. **EXTRACT — extracción desde Unity Catalog:**
-# MAGIC    ```python
-# MAGIC    # Desde Unity Catalog (recomendado)
-# MAGIC    df_raw = spark.table("pandito_ds.default.ventas_mensuales_mendoza_h3")
-# MAGIC    
-# MAGIC    # Desde archivos
-# MAGIC    df_raw = spark.read.csv("/path/to/data.csv", header=True, inferSchema=True)
-# MAGIC    df_raw = spark.read.parquet("/path/to/data.parquet")
-# MAGIC    ```
-# MAGIC
-# MAGIC 2. **TRANSFORM — limpieza y enriquecimiento:**
-# MAGIC    ```python
-# MAGIC    # Limpieza: duplicados, nulos, tipos
-# MAGIC    df_clean = (df_raw
-# MAGIC        .dropDuplicates()
-# MAGIC        .na.drop(subset=["ventas", "fecha"])
-# MAGIC        .withColumn("ventas", col("ventas").cast("double"))
-# MAGIC    )
-# MAGIC    
-# MAGIC    # Enriquecimiento: columnas calculadas
-# MAGIC    df_enriched = (df_clean
-# MAGIC        .withColumn("anio", year("fecha"))
-# MAGIC        .withColumn("mes", month("fecha"))
-# MAGIC        .withColumn("categoria_venta",
-# MAGIC            when(col("ventas") > 80000, "Alto")
-# MAGIC            .when(col("ventas") > 50000, "Medio")
-# MAGIC            .otherwise("Bajo"))
-# MAGIC    )
-# MAGIC    ```
-# MAGIC
-# MAGIC 3. **LOAD — escritura a Delta/Parquet:**
-# MAGIC    ```python
-# MAGIC    # Delta Lake (recomendado para producción)
-# MAGIC    df_enriched.write \
-# MAGIC        .format("delta") \
-# MAGIC        .mode("overwrite") \
-# MAGIC        .saveAsTable("pandito_ds.default.ventas_procesadas_etl")
-# MAGIC    
-# MAGIC    # Parquet (sin ACID, para lectura externa)
-# MAGIC    df_enriched.write \
-# MAGIC        .mode("overwrite") \
-# MAGIC        .parquet("/path/to/output/")
-# MAGIC    ```
-# MAGIC
-# MAGIC 4. **Control de calidad — validaciones post-ETL:**
-# MAGIC    ```python
-# MAGIC    df_result = spark.table("pandito_ds.default.ventas_procesadas_etl")
-# MAGIC    
-# MAGIC    # Conteo
-# MAGIC    assert df_result.count() > 0, "Sin datos después del ETL"
-# MAGIC    
-# MAGIC    # Nulos por columna
-# MAGIC    nulls = df_result.select(
-# MAGIC        [count(when(isnull(c), c)).alias(c) for c in df_result.columns]
-# MAGIC    )
-# MAGIC    nulls.show()
-# MAGIC    
-# MAGIC    # Estadísticas
-# MAGIC    df_result.describe("ventas").show()
-# MAGIC    ```
-# MAGIC
-# MAGIC 5. **Pipeline completo y automatización:**
-# MAGIC    - Pipeline ETL: EXTRACT → TRANSFORM → LOAD → VALIDATE en un solo notebook
-# MAGIC    - Databricks Jobs: programar ejecución diaria/semanal/mensual
-# MAGIC    - Alertas: notificación por email si el pipeline falla
-# MAGIC    - Idempotente: `mode("overwrite")` garantiza el mismo resultado cada ejecución
+# MAGIC 1. **EXTRACT** (extracción desde Unity Catalog con spark.table())
+# MAGIC 2. **TRANSFORM** (limpieza, enriquecimiento y columnas calculadas)
+# MAGIC 3. **LOAD** (escritura a Delta con mode("overwrite") idempotente)
+# MAGIC 4. **Control de calidad** (assertions de conteo y nulos post-ETL)
+# MAGIC 5. **Automatización con Databricks Jobs** (cron y alertas de fallo)
+# MAGIC 6. **Pipeline completo** (EXTRACT → TRANSFORM → LOAD → VALIDATE en un notebook)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ### 🛠️ Guía rápida de ETL Pipeline
+# MAGIC ## 🎉 ¡Felicitaciones! Completaste el módulo 15
 # MAGIC
-# MAGIC **Caso 1: Pipeline ETL básico (4 etapas)**
-# MAGIC ```python
-# MAGIC # EXTRACT
-# MAGIC df_raw = spark.table("pandito_ds.default.ventas_mensuales_mendoza_h3")
-# MAGIC # TRANSFORM
-# MAGIC df_clean = df_raw.dropDuplicates().na.drop(subset=["ventas"]).withColumn("anio", year("fecha"))
-# MAGIC # LOAD
-# MAGIC df_clean.write.format("delta").mode("overwrite").saveAsTable("pandito_ds.default.ventas_etl")
-# MAGIC # VALIDATE
-# MAGIC assert spark.table("pandito_ds.default.ventas_etl").count() > 0
-# MAGIC ```
+# MAGIC Ya dominas:
 # MAGIC
-# MAGIC **Caso 2: Enriquecimiento con columnas calculadas**
-# MAGIC ```python
-# MAGIC df_enriched = (df_clean
-# MAGIC     .withColumn("anio", year("fecha"))
-# MAGIC     .withColumn("mes", month("fecha"))
-# MAGIC     .withColumn("categoria", when(col("ventas") > 80000, "Alto").otherwise("Bajo"))
-# MAGIC )
-# MAGIC ```
-# MAGIC
-# MAGIC **Caso 3: Control de calidad con assertions**
-# MAGIC ```python
-# MAGIC df_result = spark.table("pandito_ds.default.ventas_etl")
-# MAGIC assert df_result.count() > 0, "Sin datos"
-# MAGIC assert df_result.filter(col("ventas").isNull()).count() == 0, "Hay nulos en ventas"
-# MAGIC print("✅ Control de calidad pasado")
-# MAGIC ```
-# MAGIC
-# MAGIC **Caso 4: Escritura idempotente**
-# MAGIC ```python
-# MAGIC # mode("overwrite") = reemplaza todo, mismo resultado cada ejecución
-# MAGIC df.write.format("delta").mode("overwrite").saveAsTable("tabla")
-# MAGIC # mode("append") = agrega datos (requiere cuidado con duplicados)
-# MAGIC df.write.format("delta").mode("append").saveAsTable("tabla")
-# MAGIC ```
-# MAGIC
-# MAGIC **Caso 5: Limpiar tabla temporal después del ETL**
-# MAGIC ```python
-# MAGIC spark.sql("DROP TABLE IF EXISTS pandito_ds.default.ventas_procesadas_etl")
-# MAGIC print("✅ Limpieza completada")
-# MAGIC ```
+# MAGIC ✅ Ejecutar SQL distribuido con spark.sql().   
+# MAGIC ✅ Aplicar window functions (LAG/LEAD, running totals).   
+# MAGIC ✅ Usar Delta Lake con ACID y Time Travel.   
+# MAGIC ✅ Optimizar con Catalyst, partitioning y broadcast.   
+# MAGIC ✅ Construir pipelines ETL con control de calidad.   
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ### 🏆 Resumen del Módulo 15
+# MAGIC ## 💪 Reto final del módulo 15
 # MAGIC
-# MAGIC **Aprendiste:**
+# MAGIC **Proyecto integrador:**
 # MAGIC
-# MAGIC 1. **15_01 - PySpark SQL Consultas Declarativas:** spark.sql(), vistas temporales, SQL vs DataFrame API
-# MAGIC 2. **15_02 - Window Functions Distribuidas:** ROW_NUMBER, RANK, LAG/LEAD, running totals, promedios móviles
-# MAGIC 3. **15_03 - Delta Lake ACID y Time Travel:** USING DELTA, VERSION AS OF, MERGE, OPTIMIZE, VACUUM
-# MAGIC 4. **15_04 - Optimización Catalyst y Partitioning:** EXPLAIN, broadcast joins, partitioning, caching
-# MAGIC 5. **15_05 - ETL Pipeline de Producción:** EXTRACT → TRANSFORM → LOAD → VALIDATE, control de calidad
-# MAGIC
-# MAGIC **Habilidades adquiridas:**
-# MAGIC * ✅ Construir pipelines ETL completos con Spark
-# MAGIC * ✅ Aplicar window functions para análisis avanzado
-# MAGIC * ✅ Usar Delta Lake con ACID y Time Travel
-# MAGIC * ✅ Optimizar consultas con Catalyst y broadcast
-# MAGIC * ✅ Implementar control de calidad y validaciones
+# MAGIC ✅ Extrae ventas de Los Andes Market desde Unity Catalog.   
+# MAGIC ✅ Transforma: deduplica, limpia nulos y enriquece con columnas calculadas.   
+# MAGIC ✅ Escribe a Delta con mode("overwrite") y particiona por fecha.   
+# MAGIC ✅ Valida con assertions y deja el job listo para ejecutarse diario.   
 # MAGIC
 # MAGIC ---
 # MAGIC
 # MAGIC
 # MAGIC <div style="background: linear-gradient(90deg, #2563eb 0%, #60a5fa 100%); padding: 20px; border-radius: 10px; color: white; text-align: center;">
 # MAGIC   <h3>🏗️ ¡Módulo 15 Completado!</h3>
-# MAGIC   <p><i>"Dominas Delta Lake, Window Functions y ETL de producción. Ahora puedes construir pipelines que escalan de MB a TB con calidad garantizada."</i></p>
 # MAGIC </div>

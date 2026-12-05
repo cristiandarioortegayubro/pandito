@@ -27,28 +27,25 @@
 # MAGIC
 # MAGIC ## 📋 Pre-requisitos
 # MAGIC
-# MAGIC * ✅ Módulos 11 y 12 completados (PySpark Core y Transformación)
-# MAGIC * ✅ Entender lazy evaluation y transformaciones vs acciones
-# MAGIC * ✅ Conocimiento básico de particiones y executors
+# MAGIC * ✅ Módulos 11 y 12 completados (PySpark Core y Transformación)  
+# MAGIC * ✅ Entender lazy evaluation y transformaciones vs acciones  
+# MAGIC * ✅ Conocimiento básico de particiones y executors  
+# MAGIC * ⚠️ **Opcional:** Conocer la Spark UI (se explica el diagnóstico)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 📚 Contenido
+# MAGIC ## 🎯 ¿Por qué este notebook?
 # MAGIC
-# MAGIC 1. Lazy Evaluation y recálculo innecesario
-# MAGIC 2. cache() vs persist() vs StorageLevel
-# MAGIC 3. Cuándo cachear (y cuándo NO)
-# MAGIC 4. unpersist() y gestión de memoria
-# MAGIC 5. Diagnóstico con Spark UI
+# MAGIC **El desafío del recálculo:**
+# MAGIC - Sin caching, cada acción recalcula TODO el DAG desde el origen
+# MAGIC - Un DataFrame usado 3 veces paga 3 recálculos completos
+# MAGIC - Con cache, la primera acción calcula y las siguientes son instantáneas
 # MAGIC
-# MAGIC ---
-# MAGIC
-# MAGIC ## 💡 Por qué importa
-# MAGIC
-# MAGIC **Sin caching:** cada acción recalcula TODO el DAG desde el origen  
-# MAGIC **Con caching:** el resultado se guarda en memoria, las siguientes acciones son instantáneas  
-# MAGIC
-# MAGIC **Impacto real:** 10-100x más rápido en pipelines con múltiples acciones sobre el mismo DataFrame.
+# MAGIC **Con este notebook:**
+# MAGIC - Distingues cache() de persist() y sus StorageLevel
+# MAGIC - Decides cuándo cachear (y cuándo NO)
+# MAGIC - Liberas memoria con unpersist()
+# MAGIC - Diagnosticas el consumo en Spark UI
 # MAGIC
 # MAGIC ---
 # MAGIC
@@ -56,10 +53,38 @@
 # MAGIC
 # MAGIC > **"Cachea solo si usas el DataFrame más de una vez"**
 # MAGIC > 
-# MAGIC > Cachear cuesta memoria. Si solo haces una acción, el cache es desperdicio.
-# MAGIC > 
-# MAGIC > * Cachea → usa → unpersist()
-# MAGIC > * No cachear DataFrames que solo se leen una vez
+# MAGIC > Al cachear:
+# MAGIC > * cache() → usa → unpersist(): el círculo completo
+# MAGIC > * StorageLevel elige entre memoria, disco o ambos
+# MAGIC > * No caches DataFrames que solo se leen una vez
+# MAGIC >
+# MAGIC > Cachear cuesta memoria: sin reuso, es desperdicio.
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## 📖 Contenido del notebook
+# MAGIC
+# MAGIC 1. **Lazy evaluation y recálculo** - El costo oculto  
+# MAGIC 2. **cache() vs persist()** - StorageLevel según el caso  
+# MAGIC 3. **Cuándo cachear (y cuándo NO)** - El criterio  
+# MAGIC 4. **unpersist() y gestión de memoria** - Liberar tras usar  
+# MAGIC 5. **Diagnóstico con Spark UI** - Storage y executors
+
+# COMMAND ----------
+
+# DBTITLE 1,💾 Datos del Proyecto
+# MAGIC %md
+# MAGIC ## 💾 Los datos del proyecto: el laboratorio del caching
+# MAGIC
+# MAGIC Cargamos el **dataset oficial de Los Andes Market** desde Unity Catalog como **Spark DataFrame**, el insumo sobre el que mediremos el costo del recálculo.
+# MAGIC
+# MAGIC ### 🔑 Qué hace la siguiente celda
+# MAGIC
+# MAGIC 1. Carga `ventas_mensuales_mendoza_h3` con `spark.table(...)`
+# MAGIC 2. Imprime el total de registros, la cantidad de columnas y el esquema con `printSchema()`
+# MAGIC 3. Si la tabla no existe, sugiere ejecutar primero `00_05_Preparacion_Datos_Empresariales.ipynb`
+# MAGIC
+# MAGIC > 💡 Este DataFrame se usará **varias veces** en los experimentos del notebook: el escenario perfecto para demostrar por qué `cache()` convierte 3 recálculos completos en 1 cálculo + 2 lecturas desde memoria.
 
 # COMMAND ----------
 

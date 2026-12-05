@@ -16,6 +16,8 @@
 # MAGIC
 # MAGIC ## 🎯 Objetivos de aprendizaje
 # MAGIC
+# MAGIC Al finalizar este notebook serás capaz de:
+# MAGIC
 # MAGIC ✅ **Evaluar** viabilidad de TensorFlow/Keras en Databricks Free Edition  
 # MAGIC ✅ **Entender** qué son las redes neuronales y LSTM  
 # MAGIC ✅ **Preparar** secuencias temporales para deep learning  
@@ -27,21 +29,65 @@
 # MAGIC
 # MAGIC ## 📋 Pre-requisitos
 # MAGIC
-# MAGIC * ✅ Notebooks 17_01 al 17_05 completados
-# MAGIC * ✅ Conocimiento de series de tiempo (Módulo 08)
-# MAGIC * ✅ Conceptos básicos de redes neuronales (recomendado)
+# MAGIC * ✅ Notebooks 17_01 al 17_05 completados  
+# MAGIC * ✅ Conocimiento de series de tiempo (Módulo 08)  
+# MAGIC * ⚠️ **Opcional:** Conceptos básicos de redes neuronales (se explica la base)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ## 📚 Contenido
+# MAGIC ## 🎯 ¿Por qué este notebook?
 # MAGIC
-# MAGIC 1. **TensorFlow y Keras** - Framework de deep learning
-# MAGIC 2. **Redes Neuronales** - Concepto básico
-# MAGIC 3. **LSTM** - Long Short-Term Memory para series temporales
-# MAGIC 4. **Preparación de secuencias** - Usar `dl_sequences_lstm` de UC
-# MAGIC 5. **Modelo LSTM básico** - Arquitectura y entrenamiento
-# MAGIC 6. **Evaluación** - LSTM vs RandomForest vs LinearRegression
+# MAGIC **El desafío de la memoria:**
+# MAGIC - Random Forest olvida el orden temporal de los datos
+# MAGIC - LSTM recuerda 12 meses de historial para predecir el siguiente valor
+# MAGIC - ¿Deep learning justifica el costo en Free Edition? Aquí lo mides
+# MAGIC
+# MAGIC **Con este notebook:**
+# MAGIC - Evalúas la viabilidad de TensorFlow en Free Edition
+# MAGIC - Construyes secuencias 3D para alimentar la LSTM
+# MAGIC - Entrenas un modelo básico con Keras
+# MAGIC - Comparas LSTM vs modelos tradicionales con MLflow
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## ⚠️ Regla de Oro
+# MAGIC
+# MAGIC > **"Escala antes de la LSTM; desnormaliza antes de evaluar"**
+# MAGIC > 
+# MAGIC > Al entrenar redes:
+# MAGIC > * MinMaxScaler antes de entrenar; inverse_transform antes de medir
+# MAGIC > * Secuencias 3D: (samples, timesteps, features)
+# MAGIC > * Dropout evita overfitting; EarlyStopping corta a tiempo
+# MAGIC >
+# MAGIC > LSTM no siempre gana: compara contra la línea base.
+# MAGIC
+# MAGIC ---
+# MAGIC
+# MAGIC ## 📖 Contenido del notebook
+# MAGIC
+# MAGIC 1. **TensorFlow y Keras** - Framework de deep learning  
+# MAGIC 2. **Redes Neuronales** - Concepto básico  
+# MAGIC 3. **LSTM** - Long Short-Term Memory para series temporales  
+# MAGIC 4. **Preparación de secuencias** - Usar `dl_sequences_lstm` de UC  
+# MAGIC 5. **Modelo LSTM básico** - Arquitectura y entrenamiento  
+# MAGIC 6. **Evaluación** - LSTM vs RandomForest vs LinearRegression  
 # MAGIC 7. **Viabilidad** - Análisis de limitaciones en Free Edition
+
+# COMMAND ----------
+
+# DBTITLE 1,💾 Datos del Proyecto
+# MAGIC %md
+# MAGIC ## 💾 Los datos del proyecto: entorno y secuencias para LSTM
+# MAGIC
+# MAGIC Antes de tocar redes neuronales, verificamos que el entorno soporta Deep Learning y cargamos las **secuencias temporales** preparadas para LSTM.
+# MAGIC
+# MAGIC ### 🔑 Qué hace la siguiente celda
+# MAGIC
+# MAGIC 1. Verifica si **TensorFlow/Keras** está instalado (versión y disponibilidad de GPU); si no, indica cómo instalarlo con `%pip install tensorflow`
+# MAGIC
+# MAGIC 2. Intenta cargar la tabla `pandito_ds.default.dl_sequences_lstm` desde Unity Catalog — las secuencias ya preparadas por la unidad de forecasting
+# MAGIC
+# MAGIC > 💡 Este notebook es **opcional**: en Databricks Free Edition TensorFlow puede no estar preinstalado y la ejecución es en CPU. Si el entorno no está disponible, la teoría de LSTM sigue siendo válida.
 
 # COMMAND ----------
 
@@ -444,138 +490,43 @@ print("\n" + "="*70)
 
 # DBTITLE 1,🎓 Conclusiones
 # MAGIC %md
-# MAGIC ## 🎓 Conclusiones del Notebook 17_06
+# MAGIC ## 🎓 Conclusiones
 # MAGIC
 # MAGIC ### ✅ Lo que aprendiste
 # MAGIC
-# MAGIC 1. **Deep Learning vs ML tradicional:**
-# MAGIC    ```python
-# MAGIC    # ML tradicional (sklearn): feature engineering manual
-# MAGIC    model = RandomForestRegressor(n_estimators=100)
-# MAGIC    model.fit(X_train, y_train)  # Features pre-calculadas
-# MAGIC    
-# MAGIC    # Deep Learning (TensorFlow): aprende representaciones
-# MAGIC    model = Sequential([LSTM(50, input_shape=(12, 1)), Dense(1)])
-# MAGIC    model.fit(X_train, y_train)  # Aprende features automaticamente
-# MAGIC    ```
-# MAGIC
-# MAGIC 2. **Arquitectura LSTM para series temporales:**
-# MAGIC    ```python
-# MAGIC    model = Sequential([
-# MAGIC        LSTM(50, activation='relu', input_shape=(12, 1)),  # 12 meses de historial
-# MAGIC        Dropout(0.2),           # Regularizacion (evita overfitting)
-# MAGIC        Dense(25, activation='relu'),  # Capa oculta
-# MAGIC        Dense(1)                # Salida: 1 valor predictivo
-# MAGIC    ])
-# MAGIC    model.compile(optimizer='adam', loss='mse', metrics=['mae'])
-# MAGIC    model.fit(X_train, y_train, epochs=30, batch_size=16, validation_split=0.2)
-# MAGIC    ```
-# MAGIC
-# MAGIC 3. **Preparacion de secuencias 3D para LSTM:**
-# MAGIC    ```python
-# MAGIC    # Formato requerido: (samples, timesteps, features)
-# MAGIC    X = X.reshape((X.shape[0], X.shape[1], 1))  # [samples, 12, 1]
-# MAGIC    
-# MAGIC    # MinMaxScaler obligatorio antes de LSTM
-# MAGIC    scaler = MinMaxScaler(feature_range=(0, 1))
-# MAGIC    ventas_scaled = scaler.fit_transform(ventas)
-# MAGIC    
-# MAGIC    # Desnormalizar predicciones al evaluar
-# MAGIC    predictions = scaler.inverse_transform(predictions)
-# MAGIC    ```
-# MAGIC
-# MAGIC 4. **MLflow tracking para deep learning:**
-# MAGIC    ```python
-# MAGIC    with mlflow.start_run(run_name="lstm_v1"):
-# MAGIC        mlflow.log_param("model", "LSTM")
-# MAGIC        mlflow.log_param("seq_length", 12)
-# MAGIC        mlflow.log_param("epochs", 30)
-# MAGIC        mlflow.log_metric("rmse", rmse)
-# MAGIC        mlflow.log_metric("mae", mae)
-# MAGIC        mlflow.set_tag("framework", "TensorFlow/Keras")
-# MAGIC    ```
-# MAGIC
-# MAGIC 5. **Viabilidad en Databricks Free Edition:**
-# MAGIC    - Sin GPU: TensorFlow funciona en CPU pero mas lento
-# MAGIC    - Memoria limitada: modelos pequenos si, grandes no
-# MAGIC    - No preinstalado: requiere `%pip install tensorflow`
-# MAGIC    - Recomendacion: experimentacion si, produccion usar RandomForest/XGBoost
+# MAGIC 1. **Deep learning vs ML tradicional** (LSTM aprende representaciones; sklearn usa features manuales)
+# MAGIC 2. **Arquitectura LSTM** (LSTM + Dropout + Dense para series temporales)
+# MAGIC 3. **Secuencias 3D** (samples, timesteps, features + MinMaxScaler obligatorio)
+# MAGIC 4. **MLflow tracking para Keras** (parámetros, épocas, RMSE/MAE)
+# MAGIC 5. **Comparación LSTM vs RandomForest** (cuándo justifica el deep learning)
+# MAGIC 6. **Viabilidad en Free Edition** (CPU sin GPU, modelos pequeños, %pip install)
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ### 🛠️ Guía rápida de LSTM con Keras
+# MAGIC ## 🎉 ¡Felicitaciones! Completaste el módulo 17
 # MAGIC
-# MAGIC **Caso 1: Arquitectura basica LSTM**
-# MAGIC ```python
-# MAGIC model = Sequential([
-# MAGIC     LSTM(50, activation='relu', input_shape=(12, 1)),
-# MAGIC     Dropout(0.2),
-# MAGIC     Dense(1)
-# MAGIC ])
-# MAGIC model.compile(optimizer='adam', loss='mse', metrics=['mae'])
-# MAGIC ```
+# MAGIC Ya dominas:
 # MAGIC
-# MAGIC **Caso 2: Preparar secuencias 3D**
-# MAGIC ```python
-# MAGIC def create_sequences(data, seq_length=12):
-# MAGIC     X, y = [], []
-# MAGIC     for i in range(len(data) - seq_length):
-# MAGIC         X.append(data[i:(i + seq_length), 0])
-# MAGIC         y.append(data[i + seq_length, 0])
-# MAGIC     return np.array(X), np.array(y)
-# MAGIC
-# MAGIC X = X.reshape((X.shape[0], X.shape[1], 1))  # (samples, 12, 1)
-# MAGIC ```
-# MAGIC
-# MAGIC **Caso 3: Entrenar con EarlyStopping**
-# MAGIC ```python
-# MAGIC from tensorflow.keras.callbacks import EarlyStopping
-# MAGIC early = EarlyStopping(monitor='val_loss', patience=5, restore_best_weights=True)
-# MAGIC model.fit(X_train, y_train, epochs=50, batch_size=16,
-# MAGIC          validation_split=0.2, callbacks=[early], verbose=0)
-# MAGIC ```
-# MAGIC
-# MAGIC **Caso 4: Evaluar y desnormalizar**
-# MAGIC ```python
-# MAGIC predictions = model.predict(X_test, verbose=0)
-# MAGIC predictions = scaler.inverse_transform(predictions)
-# MAGIC y_test_real = scaler.inverse_transform(y_test.reshape(-1, 1))
-# MAGIC rmse = np.sqrt(np.mean((y_test_real - predictions) ** 2))
-# MAGIC ```
-# MAGIC
-# MAGIC **Caso 5: Comparar LSTM vs RandomForest**
-# MAGIC ```python
-# MAGIC # LSTM: mejor para patrones temporales complejos (estacionalidad, memoria larga)
-# MAGIC # RandomForest: mejor para datos tabulares con features pre-calculadas
-# MAGIC # Linea base: LinearRegression (todo modelo debe superarla)
-# MAGIC # Ordenar por RMSE en MLflow Experiments y seleccionar el mejor
-# MAGIC ```
+# MAGIC ✅ Trackear experimentos ML con MLflow.   
+# MAGIC ✅ Entrenar y comparar modelos de regresión y clasificación.   
+# MAGIC ✅ Segmentar clientes con clustering no supervisado.   
+# MAGIC ✅ Versionar y desplegar modelos con Model Registry.   
+# MAGIC ✅ Construir redes LSTM para series temporales.   
 # MAGIC
 # MAGIC ---
 # MAGIC
-# MAGIC ### 🏆 Resumen del Módulo 17
+# MAGIC ## 💪 Reto final del módulo 17
 # MAGIC
-# MAGIC **Aprendiste:**
+# MAGIC **Proyecto integrador:**
 # MAGIC
-# MAGIC 1. **17_01 - MLflow y Experimentos:** Tracking, parametros, metricas, autolog
-# MAGIC 2. **17_02 - Regresion Prediccion Ventas:** LinearRegression, RandomForest, GradientBoosting, RMSE/MAE/R2
-# MAGIC 3. **17_03 - Clasificacion Churn Clientes:** LogisticRegression, DecisionTree, RandomForest, Precision/Recall/F1/ROC-AUC
-# MAGIC 4. **17_04 - Clustering Segmentacion Clientes:** KMeans, Elbow, Silhouette, StandardScaler
-# MAGIC 5. **17_05 - Model Registry y Serving:** register_model, stages, batch scoring, Unity Catalog
-# MAGIC 6. **17_06 - Deep Learning TensorFlow Keras:** LSTM, secuencias 3D, Keras, viabilidad Free Edition
-# MAGIC
-# MAGIC **Habilidades adquiridas:**
-# MAGIC * ✅ Trackear experimentos ML con MLflow
-# MAGIC * ✅ Entrenar y comparar modelos de regresion y clasificacion
-# MAGIC * ✅ Segmentar clientes con clustering no supervisado
-# MAGIC * ✅ Versionar y desplegar modelos con Model Registry
-# MAGIC * ✅ Construir redes neuronales LSTM para series temporales
-# MAGIC * ✅ Evaluar viabilidad de deep learning segun entorno
+# MAGIC ✅ Entrena tres modelos de churn y trackéalos con MLflow.   
+# MAGIC ✅ Compara RMSE, F1 y Silhouette en un solo experimento.   
+# MAGIC ✅ Registra el mejor modelo y ejecútalo con batch scoring.   
+# MAGIC ✅ (Opcional) Prueba una LSTM sobre las series de ventas de Los Andes Market.   
 # MAGIC
 # MAGIC ---
 # MAGIC
 # MAGIC
 # MAGIC <div style="background: linear-gradient(90deg, #2563eb 0%, #60a5fa 100%); padding: 20px; border-radius: 10px; color: white; text-align: center;">
 # MAGIC   <h3>🧠 ¡Módulo 17 Completado!</h3>
-# MAGIC   <p><i>"Dominas Machine Learning con MLflow: desde experimentos basicos hasta deep learning con LSTM. Ahora puedes construir, trackear y desplegar modelos profesionales."</i></p>
 # MAGIC </div>
