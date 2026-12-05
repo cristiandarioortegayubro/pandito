@@ -73,6 +73,13 @@
 
 # COMMAND ----------
 
+# DBTITLE 1,⚙️ Instalar statsmodels
+# Instalar statsmodels para seasonal_decompose (descomposición de series)
+# Ejecutar esta celda antes que el resto si statsmodels no está disponible
+%pip install statsmodels
+
+# COMMAND ----------
+
 # DBTITLE 1,💾 Datos del Proyecto
 # MAGIC %md
 # MAGIC ## 💾 Los datos del proyecto: base para descomposición
@@ -281,7 +288,7 @@ print("\n" + "="*70)
 
 # COMMAND ----------
 
-# DBTITLE 1,🔍 Práctica: Descomposición avanzada con datos reales
+# DBTITLE 1,Práctica: Aditivo vs multiplicativo y sucursales
 import pandas as pd
 import numpy as np
 from statsmodels.tsa.seasonal import seasonal_decompose
@@ -349,8 +356,35 @@ if USAR_DATOS_REALES:
         print("\n   Estacionalidad por sucursal:")
         print(df_sucursal_decomp.round(2))
         print("\n   💡 Amplitud alta = estacionalidad marcada (ventas varían mucho por mes)")
+else:
+    print("⚠️  No hay datos reales disponibles")
 
-    print("\n" + "="*70)
+print("\n" + "="*70)
+
+# COMMAND ----------
+
+# DBTITLE 1,Ajuste y anomalías (contexto)
+# MAGIC %md
+# MAGIC ### Ajuste estacional y detección de anomalías
+# MAGIC
+# MAGIC Restar el componente estacional produce las **ventas ajustadas** (la tendencia limpia, comparable mes a mes). Y los residuos que quedan más allá de ±2σ señalan **meses anómalos**: promociones, crisis o eventos inusuales que la estacionalidad no explica.
+
+# COMMAND ----------
+
+# DBTITLE 1,Práctica: Ajuste estacional y anomalías
+import pandas as pd
+import numpy as np
+from statsmodels.tsa.seasonal import seasonal_decompose
+
+print("🔍 AJUSTE ESTACIONAL Y DETECCIÓN DE ANOMALÍAS")
+print("="*70)
+
+if USAR_DATOS_REALES:
+    # Serie agregada y descomposición aditiva
+    monthly = df.groupby('fecha')['ventas'].sum().sort_index()
+    monthly = monthly.asfreq('MS').interpolate()
+    decomp_adit = seasonal_decompose(monthly, model='additive', period=12)
+
     print("\n3️⃣  AJUSTE ESTACIONAL: Ventas sin estacionalidad")
     print("-"*70)
 

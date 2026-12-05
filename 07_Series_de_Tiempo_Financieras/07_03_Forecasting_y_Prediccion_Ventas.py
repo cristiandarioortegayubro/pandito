@@ -270,7 +270,7 @@ print("\n" + "="*70)
 
 # COMMAND ----------
 
-# DBTITLE 1,📈 Práctica: Forecasting avanzado con datos reales
+# DBTITLE 1,Práctica: Naive seasonal y comparación de modelos
 import pandas as pd
 import numpy as np
 from sklearn.linear_model import LinearRegression
@@ -331,6 +331,32 @@ if USAR_DATOS_REALES:
     print(df_resultados.round(2))
     mejor = df_resultados.iloc[0]
     print(f"\n   🏆 Mejor modelo: {mejor['modelo']} (MAPE={mejor['mape']:.1f}%)")
+else:
+    print("⚠️  No hay datos reales disponibles")
+
+print("\n" + "="*70)
+
+# COMMAND ----------
+
+# DBTITLE 1,Forecast por sucursal (contexto)
+# MAGIC %md
+# MAGIC ### Forecast por sucursal y predicción final
+# MAGIC
+# MAGIC Entrenar una regresión lineal por sucursal mide cuán predecible es cada una (MAPE bajo = patrón estable). Cerramos entrenando la regresión sobre TODA la historia y proyectando los próximos 6 meses de ventas totales.
+
+# COMMAND ----------
+
+# DBTITLE 1,Práctica: Forecast por sucursal y predicción final
+import pandas as pd
+import numpy as np
+from sklearn.linear_model import LinearRegression
+
+print("📈 FORECAST POR SUCURSAL Y PREDICCIÓN FINAL")
+print("="*70)
+
+if USAR_DATOS_REALES:
+    monthly = df.groupby('fecha')['ventas'].sum().reset_index().sort_values('fecha')
+    monthly['mes_num'] = range(len(monthly))
 
     # --- 3. FORECAST POR SUCURSAL ---
     print("\n" + "="*70)
@@ -362,6 +388,9 @@ if USAR_DATOS_REALES:
     print("\n" + "="*70)
     print("\n4️⃣  PREDICCIÓN FINAL: Próximos 6 meses")
     print("-"*70)
+
+    # Reentrenar la regresión con TODA la historia
+    model_lr = LinearRegression().fit(monthly[['mes_num']], monthly['ventas'])
 
     last_date = monthly['fecha'].iloc[-1]
     future_dates = pd.date_range(last_date + pd.DateOffset(months=1), periods=6, freq='MS')
